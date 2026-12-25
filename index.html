@@ -360,7 +360,7 @@
             .account-actions   { justify-content: flex-start; min-width: 0; width: 100%; }
         }
     </style>
-    <link rel="stylesheet" href="ledger.css?v=8">
+    <link rel="stylesheet" href="ledger.css?v=9">
 </head>
 <body>
 <section class="welcome" id="welcome">
@@ -435,7 +435,7 @@
             <div class="metric"><small><i class="bi bi-arrow-up-right"></i>소비</small><strong id="netSpent"></strong></div>
             <div class="metric"><small><i class="bi bi-wallet2"></i>총지출</small><strong id="totalExpense"></strong></div>
             <div id="monthNotes" role="status" hidden>
-                <div id="overspent" hidden></div>
+                <div id="spendingComparison" hidden></div>
                 <div id="assetComparison" hidden></div>
             </div>
         </section>
@@ -703,7 +703,7 @@
                 </ul>
 
                 <h6 class="fw-bold mb-2">월별 입출금</h6>
-                <p>월 지출이 수입보다 많으면 월별 요약에 초과 금액이 표시돼요. 적금·투자 납입도 지출에 포함하고, 내부 이체와 자산 가치 변동은 입출금에서 제외해요.</p>
+                <p>월별 요약에서 수입보다 얼마를 더 썼거나 덜 썼는지 확인할 수 있어요. 적금·투자 납입도 지출에 포함하고, 내부 이체와 자산 가치 변동은 입출금에서 제외해요.</p>
 
                 <h6 class="fw-bold text-success mb-2">투자 기록</h6>
                 <ul class="mb-3">
@@ -1808,7 +1808,9 @@
             if (tx.type === 'income') income += Number(tx.amount);
             if (tx.type === 'expense') expense += Number(tx.amount);
         }
-        const excess = expense > income ? `${period}은 수입보다 ${won(expense - income)}을 더 썼어요.` : '';
+        const balance = income - expense;
+        const spendingNote = balance === 0 ? '' :
+            `${period}은 수입보다 ${won(Math.abs(balance))}을 ${balance > 0 ? '덜' : '더'} 썼어요.`;
 
         const prevKey = getMonthKey(new Date(date.getFullYear(), date.getMonth() - 1, 1));
         const prev = monthlyAssetsData[prevKey];
@@ -1830,17 +1832,18 @@
             const missing = total == null ? key : prevKey;
             assets = `${missing.replace('-', '년 ')}월 총자산 기록이 있어야 비교할 수 있어요.`;
         }
-        return { income, expense, excess, assets, diff };
+        return { income, expense, spendingNote, assets, diff };
     }
 
     function updateSummary(currentData) {
-        const { income, expense, excess, assets, diff } = monthOverview(currentDate, currentData);
+        const { income, expense, spendingNote, assets, diff } = monthOverview(currentDate, currentData);
         byId('monthIncome').textContent = won(income);
         byId('monthExpense').textContent = won(expense);
         byId('totalExpense').textContent = won(expense);
-        byId('monthNotes').hidden = !excess && !assets;
-        byId('overspent').hidden = !excess;
-        byId('overspent').textContent = excess;
+        byId('monthNotes').hidden = !spendingNote && !assets;
+        byId('spendingComparison').hidden = !spendingNote;
+        byId('spendingComparison').textContent = spendingNote;
+        byId('spendingComparison').className = income > expense ? 'gain' : 'loss';
         const comparison = byId('assetComparison');
         comparison.hidden = !assets;
         comparison.textContent = assets;
@@ -2177,7 +2180,7 @@
             lines.push({ label: '1위 지출', text: topLine });
         }
 
-        if (overview.excess) lines.push({ label: '지출', text: escapeText(overview.excess) });
+        if (overview.spendingNote) lines.push({ label: '지출', text: escapeText(overview.spendingNote) });
         if (overview.assets) lines.push({ label: '총자산', text: escapeText(overview.assets) });
 
         if (summary.valuation !== 0) {
