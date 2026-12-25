@@ -108,6 +108,7 @@ h2 small { font-size: 13px; color: var(--ink-sub); font-weight: 500; margin-left
 .overview, .panel { background: white; border-radius: 19px; box-shadow: var(--shadow); border: 1px solid var(--line); }
 .overview { display: grid; grid-template-columns: 1.62fr repeat(3,1fr); align-items: center; margin-block: 21px 24px; }
 .savings-face { border-radius: 19px; padding: 26px 28px; text-align: left; display: flex; align-items: center; justify-content: space-between; margin: -1px; gap: 10px; min-height: 148px; }
+#overspent { grid-column: 1 / -1; margin: 12px; padding: 11px 14px; border-radius: 11px; background: #fff1eb; color: #963d2c; font-size: 14px; font-weight: 600; text-align: center; }
 .overview small { font-size: 14px; font-weight: 500; display: flex; align-items: center; gap: 6px; }
 .overview strong { display: block; margin-top: 9px; font-size: clamp(19px, 1.8vw, 25px); letter-spacing: -.045em; }
 .savings-face strong { font-size: clamp(23px,2.1vw,30px); }
@@ -167,8 +168,6 @@ h2 small { font-size: 13px; color: var(--ink-sub); font-weight: 500; margin-left
 .primary-action:hover { background: #0d6049; }
 #accountForm { display: grid; gap: 13px; }
 .entry-pair { gap: 12px; }
-#excludeBudgetArea { font-size: 13px; }
-#excludeFromBudget { accent-color: var(--stripe); }
 #entryStatus:not(:empty) { font-size: 13px; color: var(--expense); margin-top: 12px; }
 #dayReview { margin-top: 22px; border-top: 1px dashed var(--line-strong); padding-top: 16px; font-size: 13px; }
 #dayReview > * { display: flex; justify-content: space-between; width: 100%; gap: 10px; }
@@ -352,8 +351,6 @@ h2 small { font-size: 13px; color: var(--ink-sub); font-weight: 500; margin-left
 .saving-row:hover, .saving-field:hover { border-color: var(--income); }
 .saving-field { padding: 12px; gap: 10px; font-weight: 600; font-size: 14px; color: var(--ink); }
 .saving-field small { display: block; font-weight: 400; font-size: 12px; color: var(--ink-sub); margin-top: 3px; }
-#excludeBudgetArea { display: flex; align-items: center; gap: 8px; }
-#excludeFromBudget { width: 16px; height: 16px; }
 @media (max-width: 700px) {
     .saving-row, .saving-badge { font-size: 12px; padding: 10px 6px; gap: 4px; margin: 0 0 0 8px; }
     .type-filter button { padding-inline: 7px; }

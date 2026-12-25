@@ -347,7 +347,7 @@ function renderList() {
             main.onclick = () => editTransaction(tx);
             main.title = '거래 수정';
         }
-        const sub = [order === 'high' && tx.date, tx.category, tx.excludeFromBudget && '배분 제외'].filter(Boolean);
+        const sub = [order === 'high' && tx.date, tx.category].filter(Boolean);
         main.innerHTML = `<i class="category-icon bi bi-${icon} ${color}"></i>
             <span class="memo">${escapeText(label)}<small>${escapeText(sub.join(' · '))}</small></span>
             <strong class="${tx.type === 'income' ? 'income-text' : ''}">${tx.type === 'income' ? '+' : '−'}${won(tx.amount)}</strong>`;
@@ -432,7 +432,6 @@ function resetEditor() {
     editingId = null;
     retryBatch = null;
     byId('accountForm').reset();
-    byId('excludeBudgetArea').hidden = false;
     byId('editorTitle').textContent = '내역 입력';
     byId('saveBtn').textContent = '저장하고 계속 입력';
     byId('cancelEditBtn').hidden = true;
@@ -461,8 +460,6 @@ function editTransaction(tx, copy = false) {
     byId('cancelEditBtn').textContent = '취소';
     if (!copy) dateInput.value = tx.date;
     byId('type').value = tx.type;
-    byId('excludeBudgetArea').hidden = tx.type !== 'expense';
-    byId('excludeFromBudget').checked = !!tx.excludeFromBudget;
     byId('isSavings').checked = tx.isSavings === true;
     renderCategoryOptions();
     if (!categories.includes(tx.category)) byId('category').add(new Option(tx.category, tx.category));
@@ -599,7 +596,7 @@ async function applyFixedExpensesToCurrentMonth() {
     for (const item of fixedExpenses) {
         const day = String(Math.min(item.day, last)).padStart(2, '0');
         const entry = { date: month + '-' + day, type: 'expense', category: '고정', amount: Number(item.amount),
-            desc: '[고정] ' + item.desc, excludeFromBudget: false };
+            desc: '[고정] ' + item.desc };
         if (![...transactions, ...missing].some(tx => sameEntry(tx, entry))) missing.push(entry);
     }
     if (!missing.length) return notify('추가할 고정 지출이 없어요.');
@@ -621,15 +618,13 @@ byId('accountForm').onsubmit = async event => {
     if (!amount || !dateInput.value) return entryError('날짜와 양수 금액을 확인해 주세요.');
     const type = byId('type').value;
     const tx = { type, amount, date: dateInput.value, category: byId('category').value, desc: byId('desc').value.trim(),
-        isSavings: byId('isSavings').checked,
-        excludeFromBudget: type === 'expense' && byId('excludeFromBudget').checked };
+        isSavings: byId('isSavings').checked };
     if (!await saveEntries([tx], editingId)) return;
     const wasEditing = !byId('cancelEditBtn').hidden;
     if (wasEditing) resetEditor();
     else {
         byId('amount').value = '';
         byId('desc').value = '';
-        byId('excludeFromBudget').checked = false;
         byId('isSavings').checked = false;
     }
     clearSearch();
@@ -643,7 +638,6 @@ byId('amount').oninput = event => {
     const digits = input.value.replaceAll(',', '');
     if (/^\d+$/.test(digits) && Number.isSafeInteger(Number(digits))) input.value = Number(digits).toLocaleString('ko-KR');
 };
-byId('type').onchange = event => byId('excludeBudgetArea').hidden = event.target.value !== 'expense';
 byId('mobileEntry').onclick = () => {
     if (byId('ledgerPage').hidden) selectPage('ledger');
     focusEntry();
