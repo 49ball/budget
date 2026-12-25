@@ -85,6 +85,17 @@ describe('transactions', () => {
 });
 
 describe('settings', () => {
+    it('카테고리 성격은 멤버별로 저장하며 구버전의 설정 변경으로 지워지지 않는다', async () => {
+        await seedCouple();
+        const categoryRoles = { 적금: 'asset', 이체: 'transfer' };
+        await db.putSettings(env.DB, 'm-jt', { categoryRoles });
+        await db.putSettings(env.DB, 'm-jt', { title: '내 가계부' });
+        expect((await db.getSettings(env.DB, 'm-jt')).categoryRoles).toEqual(categoryRoles);
+        expect((await db.getSettings(env.DB, 'm-mj')).categoryRoles).toEqual({});
+        await db.putSettings(env.DB, 'm-jt', { categoryRoles: {} });
+        expect((await db.getSettings(env.DB, 'm-jt')).categoryRoles).toEqual({});
+    });
+
     it('설정이 없으면 기본값을 반환한다', async () => {
         await seedCouple();
         const settings = await db.getSettings(env.DB, 'm-jt');
@@ -134,6 +145,7 @@ describe('importBook', () => {
                 { id: 2, date: '2026-07-01', type: 'income', category: '월급', amount: 3000000, desc: '월급', excludeFromBudget: false }
             ],
             appTitle: '백업 제목',
+            categoryRoles: { 월급: 'income' },
             accounts: [],
             categories: ['식비'],
             monthlyBudgets: {},
@@ -149,5 +161,6 @@ describe('importBook', () => {
         expect(rows[0].desc).toBe('월급');
         const settings = await db.getSettings(env.DB, 'm-jt');
         expect(settings.title).toBe('백업 제목');
+        expect(settings.categoryRoles).toEqual({ 월급: 'income' });
     });
 });

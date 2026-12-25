@@ -171,6 +171,18 @@
         .report-teaser-box:hover { background: #f0ede2; }
         .report-teaser-box i { font-size: 0.68rem; }
         #monthlyReportTeaser b { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ink); }
+        .savings-preview {
+            padding: 12px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: #fbf9f3;
+        }
+        .savings-preview select { width: auto; padding: 6px 10px; font-size: .88rem; }
+        .savings-preview output { color: var(--stripe); font-size: 1.05rem; font-weight: 700; }
+        @media (min-height: 670px) {
+            .savings-preview { position: sticky; top: 0; z-index: 2; }
+            .category-rule { scroll-margin-top: 150px; }
+        }
 
         /* ── Form controls ── */
         .form-control, .form-select {
@@ -464,6 +476,20 @@
         }
         .report-line-text { flex: 1; color: var(--ink); }
         .report-line-text b { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+        .category-rule {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(128px, 46%) 48px;
+            align-items: center;
+            gap: 8px;
+            padding: 8px;
+            overflow-wrap: anywhere;
+        }
+        .category-rule .form-select { font-size: .86rem; padding-left: 8px; }
+        .category-rule button { padding: 8px 0; }
+        .savings-details { font-size: .86rem; margin: 0 0 14px; }
+        .savings-details summary { color: var(--stripe); font-weight: 700; padding: 8px 0; }
+        .savings-details .amount-num { white-space: nowrap; }
+        .savings-details .d-flex { overflow-wrap: anywhere; }
 
         /* ── Modals ── */
         .modal-content {
@@ -550,9 +576,14 @@
     <!-- 지난달 리포트 한 줄 미리보기. 버튼을 찾아 눌러야 하는 대신, 몰아서
          입력하고 열어보는 습관과 맞게 열 때마다 자연스럽게 보이게 한다.
          클릭하면 월간 리포트 모달이 그대로 열리고, 그 안에서 ◀▶로 다른 달도 볼 수 있다. -->
-    <div id="monthlyReportTeaserBox" class="report-teaser-box mb-4" onclick="openMonthlyReport()">
-        <span id="monthlyReportTeaser"></span>
-        <i class="bi bi-chevron-right"></i>
+    <div class="d-flex flex-wrap justify-content-center align-items-stretch gap-2 mb-4">
+        <button type="button" id="monthlyReportTeaserBox" class="report-teaser-box mx-0" onclick="openMonthlyReport()">
+            <span id="monthlyReportTeaser"></span>
+            <i class="bi bi-chevron-right"></i>
+        </button>
+        <button type="button" id="savingsSettings" class="btn btn-sm btn-primary owner-only" onclick="openCategoryModal()">
+            <i class="bi bi-sliders me-1"></i> 저축률 설정
+        </button>
     </div>
 
     <!-- 1. 자산 및 주식 현황: 통장처럼 한 줄에 괘선으로 구획을 나눈다 -->
@@ -620,7 +651,7 @@
                     <select class="form-select" id="category">
                         <!-- 자바스크립트로 채워짐 -->
                     </select>
-                    <button class="btn btn-outline-secondary" type="button" onclick="openCategoryModal()" title="카테고리 관리">⚙️</button>
+                    <button class="btn btn-outline-secondary" type="button" onclick="openCategoryModal()" title="카테고리 관리" aria-label="카테고리 관리 및 돈의 성격 설정">⚙️</button>
                 </div>
             </div>
             <div class="col-md-2">
@@ -728,14 +759,33 @@
 <input type="file" id="importFile" style="display: none;" onchange="importData(this)">
 
 <!-- 카테고리 관리 모달 -->
-<div class="modal fade" id="categoryModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog">
+<div class="modal fade" id="categoryModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+    <div class="modal-dialog modal-dialog-scrollable">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">카테고리 관리</h5>
+                <h5 class="modal-title">저축률 설정 · 카테고리 관리</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
+                <div class="savings-preview mb-2" id="savingsPreview">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                        <label for="previewMonth" class="fw-bold">기존 내역 미리보기</label>
+                        <select id="previewMonth" class="form-select" onchange="renderSavingsPreview()"></select>
+                    </div>
+                    <output id="previewResult" class="mt-2 d-block" aria-live="polite"></output>
+                    <div class="small text-muted" id="previewFormula"></div>
+                </div>
+                <p class="small mb-2" id="categoryScope"></p>
+                <details class="small mb-3">
+                    <summary>돈의 성격별 계산 방법</summary>
+                    <div class="mt-2">
+                        <b>자동</b>은 수입을 소득으로, 지출을 소비로 계산해요.
+                        투자금액 지출은 자산 이동, 투자손익은 자산 가치 변동으로 처리해요.<br>
+                        <b>소득</b>에서 지출은 반환금으로 빼고, <b>소비</b>에서 수입은 환불로 빼요.<br>
+                        <b>자산 이동</b>은 적금·투자 납입과 인출에 사용해요. 입출금에는 표시하고 저축률에서 제외해요.<br>
+                        <b>내부 이체</b>와 <b>자산 가치 변동</b>은 입출금 합계와 저축률에서 제외해요.
+                    </div>
+                </details>
                 <div class="input-group mb-3">
                     <input type="text" id="newCategoryInput" class="form-control" placeholder="새 카테고리 이름">
                     <button class="btn btn-primary owner-only" onclick="addCategory()">추가</button>
@@ -743,6 +793,11 @@
                 <ul class="list-group" id="categoryListGroup">
                     <!-- 리스트 들어가는 곳 -->
                 </ul>
+            </div>
+            <div class="modal-footer">
+                <span id="categoryStatus" class="small text-danger me-auto" role="alert"></span>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
+                <button type="button" class="btn btn-primary" id="saveCategoryRules" onclick="saveCategoryRules()">저장하고 모든 달에 적용</button>
             </div>
         </div>
     </div>
@@ -842,7 +897,7 @@
                 <h6 class="fw-bold text-success mb-2">📈 투자 기록</h6>
                 <ul class="mb-3">
                     <li>투자 매수/매도는 상단 <strong>주식/투자 자산</strong> 카드를 클릭해서 계좌 관리 창에서 직접 수정해요.</li>
-                    <li>투자 지출을 가계부에 기록할 때는 카테고리 <strong>투자</strong>로 일반 지출로 기록하고, <strong>"월수입 배분 잔액에서 제외"</strong>에 체크해두면 생활비에서 빠져요.</li>
+                    <li>내역 입력의 ⚙️ 카테고리 관리에서 투자·적금을 <strong>자산 이동</strong>으로 설정하면 저축률 계산에서 빠져요. 월수입 배분 잔액 제외 여부는 거래마다 따로 선택해요.</li>
                 </ul>
 
                 <h6 class="fw-bold text-danger mb-2">🔄 고정지출 관리</h6>
@@ -990,6 +1045,8 @@
     let appTitle = localStorage.getItem('budget_title') || '커플 가계부';
     let accounts = JSON.parse(localStorage.getItem('couple_accounts')) || [];
     let categories = JSON.parse(localStorage.getItem('couple_categories')) || ['식비', '교통', '쇼핑', '주거/통신', '투자', '월급', '기타', '투자손익'];
+    let categoryRoles = JSON.parse(localStorage.getItem('couple_category_roles')) || {};
+    let ownBookLoaded = false;
     let monthlyBudgets = JSON.parse(localStorage.getItem('couple_monthly_budgets')) || {};
     let fixedExpenses = JSON.parse(localStorage.getItem('couple_fixed_expenses')) || [];
     let monthlyGoals = JSON.parse(localStorage.getItem('couple_monthly_goals')) || {};
@@ -1037,12 +1094,15 @@
             transactions = book.transactions;
             accounts = book.settings.accounts;
             categories = book.settings.categories;
+            categoryRoles = book.settings.categoryRoles || {};
+            localStorage.setItem('couple_category_roles', JSON.stringify(categoryRoles));
             monthlyBudgets = book.settings.monthlyBudgets;
             fixedExpenses = book.settings.fixedExpenses;
             monthlyGoals = book.settings.monthlyGoals;
             monthlyAssetsData = book.settings.monthlyAssetsData;
             annualSavingsGoals = book.settings.annualSavingsGoals || {};
             appTitle = book.settings.title;
+            ownBookLoaded = true;
             setupPartnerTabUI();
         } catch (err) {
             alert('온라인 데이터를 불러오지 못했습니다. 인터넷 연결을 확인해주세요.\n' + err.message);
@@ -1056,6 +1116,8 @@
             document.getElementById('priceUpdateStatus').innerText = `최근 업데이트: ${lastPriceUpdate}`;
         }
         renderAll();
+        const requestedMonth = new URLSearchParams(location.search).get('savings');
+        if (requestedMonth && ownBookLoaded) openCategoryModal(requestedMonth);
     });
 
     function updateTitleUI() {
@@ -1752,51 +1814,160 @@
         guideModal.show();
     }
 
-    function openCategoryModal() {
+    const roleLabels = {
+        income: '소득',
+        consumption: '소비',
+        asset: '자산 이동',
+        valuation: '자산 가치 변동',
+        transfer: '내부 이체'
+    };
+    let draftCategories;
+    let draftRoles;
+
+    function openCategoryModal(requestedMonth) {
+        if (currentBookTab !== 'mine') return;
+        draftCategories = [...categories];
+        draftRoles = new Map(Object.entries(categoryRoles));
+        const months = [...new Set(transactions.map(tx => tx.date.slice(0, 7)))].sort().reverse();
+        const picker = document.getElementById('previewMonth');
+        picker.replaceChildren(...months.map(key => new Option(key.replace('-', '년 ') + '월', key)));
+        const preferredMonth = requestedMonth || getMonthKey(currentDate);
+        if (months.includes(preferredMonth)) picker.value = preferredMonth;
+        document.getElementById('savingsPreview').hidden = !months.length;
+        document.getElementById('categoryScope').textContent = months.length
+            ? `저장하면 기존 ${months.length}개월 ${transactions.length.toLocaleString()}건과 앞으로 입력할 내역에 적용돼요.`
+            : '저장하면 앞으로 입력할 내역에 적용돼요.';
+        renderSavingsPreview();
+        document.getElementById('newCategoryInput').value = '';
+        document.getElementById('categoryStatus').textContent = '';
         renderCategoryListInModal();
         categoryModal.show();
     }
 
+    function renderSavingsPreview() {
+        const month = document.getElementById('previewMonth').value;
+        if (!month) return;
+        const entries = transactions.filter(tx => tx.date.startsWith(month));
+        const saved = summarizeSavings(entries);
+        const next = summarizeSavings(entries, Object.fromEntries(draftRoles));
+        const percent = rate => rate === null ? '산정 불가' : rate.toFixed(1) + '%';
+        const change = saved.rate === next.rate ? '' : percent(saved.rate) + ' → ';
+        document.getElementById('previewResult').textContent =
+            `저축률 ${change}${percent(next.rate)} · 저축액 ${next.savings.toLocaleString()}원`;
+        document.getElementById('previewFormula').textContent =
+            `소득 ${next.totalIncome.toLocaleString()}원 − 소비 ${next.totalConsumption.toLocaleString()}원`;
+    }
+
     function renderCategoryOptions() {
         const select = document.getElementById('category');
-        select.innerHTML = '';
-        categories.forEach(c => {
-            select.innerHTML += `<option value="${c}">${c}</option>`;
-        });
+        const previous = select.value;
+        select.replaceChildren(...categories.map(name => new Option(name, name)));
+        if (categories.includes(previous)) select.value = previous;
+    }
+
+    function autoRoleLabel(name) {
+        if (name === '투자손익') return '자동 · 가치 변동';
+        if (name === '투자금액') return '자동 · 지출 시 이동';
+        return '자동 · 거래 유형';
     }
 
     function renderCategoryListInModal() {
         const list = document.getElementById('categoryListGroup');
-        list.innerHTML = '';
-        categories.forEach((c, index) => {
-            list.innerHTML += `
-                <li class="list-group-item d-flex justify-content-between align-items-center">
-                    ${c}
-                    <button class="btn btn-sm btn-danger owner-only" onclick="deleteCategory(${index})">삭제</button>
-                </li>
-            `;
-        });
+        list.replaceChildren();
+        // 삭제한 분류도 과거 거래의 계산 기준을 바꿀 수 있도록 남긴다.
+        const names = new Set([...draftCategories, ...transactions.map(t => t.category)]);
+        for (const name of names) {
+            const item = document.createElement('li');
+            item.className = 'list-group-item category-rule';
+            const label = document.createElement('span');
+            label.textContent = name;
+            const select = document.createElement('select');
+            select.className = 'form-select';
+            select.setAttribute('aria-label', name + ' 돈의 성격');
+            select.add(new Option(autoRoleLabel(name), 'auto'));
+            for (const [value, title] of Object.entries(roleLabels)) {
+                select.add(new Option(title, value));
+            }
+            select.value = draftRoles.get(name) || 'auto';
+            select.onchange = () => {
+                if (select.value === 'auto') draftRoles.delete(name);
+                else draftRoles.set(name, select.value);
+                renderSavingsPreview();
+            };
+            item.append(label, select);
+
+            if (draftCategories.includes(name)) {
+                const remove = document.createElement('button');
+                remove.className = 'btn btn-sm btn-outline-danger';
+                remove.textContent = '삭제';
+                remove.setAttribute('aria-label', name + ' 삭제');
+                remove.onclick = () => {
+                    if (!confirm(name + ' 카테고리를 입력 목록에서 삭제할까요? 기존 거래는 유지돼요.')) return;
+                    draftCategories = draftCategories.filter(c => c !== name);
+                    if (!transactions.some(t => t.category === name)) draftRoles.delete(name);
+                    renderCategoryListInModal();
+                };
+                item.append(remove);
+            } else {
+                const archived = document.createElement('small');
+                archived.className = 'text-muted text-center';
+                archived.textContent = '과거';
+                item.append(archived);
+            }
+            list.append(item);
+        }
     }
 
     function addCategory() {
         const input = document.getElementById('newCategoryInput');
-        const val = input.value.trim();
-        if (val) {
-            categories.push(val);
-            saveCategories();
-            input.value = '';
-            renderCategoryListInModal();
-            renderCategoryOptions();
+        const name = input.value.trim();
+        if (!name) return;
+        if (draftCategories.includes(name)) {
+            document.getElementById('categoryStatus').textContent = '이미 있는 카테고리예요.';
+            return;
         }
+        draftCategories.push(name);
+        input.value = '';
+        document.getElementById('categoryStatus').textContent = '';
+        renderCategoryListInModal();
+        const list = document.getElementById('categoryListGroup');
+        list.children[draftCategories.indexOf(name)].querySelector('select').focus();
     }
 
-    function deleteCategory(index) {
-        if (confirm(`'${categories[index]}' 카테고리를 삭제하시겠습니까?`)) {
-            categories.splice(index, 1);
-            saveCategories();
-            renderCategoryListInModal();
-            renderCategoryOptions();
+    async function saveCategoryRules() {
+        if (currentBookTab !== 'mine') return;
+        const modal = document.getElementById('categoryModal');
+        const status = document.getElementById('categoryStatus');
+        if (!ownBookLoaded) {
+            status.textContent = '가계부를 다시 불러온 후 저장해 주세요.';
+            return;
         }
+        if (draftCategories.length === 0) {
+            status.textContent = '입력할 카테고리를 하나 이상 남겨 주세요.';
+            return;
+        }
+        const nextRoles = Object.fromEntries(draftRoles);
+        const controls = modal.querySelectorAll('button, input, select');
+        controls.forEach(control => control.disabled = true);
+        status.textContent = '';
+        const preventClose = event => event.preventDefault();
+        modal.addEventListener('hide.bs.modal', preventClose);
+        try {
+            await pushSettings({ ...getSettingsSnapshot(), categories: draftCategories, categoryRoles: nextRoles });
+        } catch (error) {
+            status.textContent = '저장 실패 · ' + error.message;
+            return;
+        } finally {
+            modal.removeEventListener('hide.bs.modal', preventClose);
+            controls.forEach(control => control.disabled = false);
+        }
+        categories = draftCategories;
+        categoryRoles = nextRoles;
+        localStorage.setItem('couple_categories', JSON.stringify(categories));
+        localStorage.setItem('couple_category_roles', JSON.stringify(categoryRoles));
+        renderCategoryOptions();
+        renderAll();
+        categoryModal.hide();
     }
 
     // 고정 지출 관리 기능
@@ -1977,6 +2148,7 @@
     }
 
     function getSettingsSnapshot() {
+        // categoryRoles는 카테고리 편집 시에만 전송해 다른 기기에서 바꾼 분류를 보호한다.
         return {
             title: appTitle,
             accounts: accounts,
@@ -2047,6 +2219,7 @@
         'couple_account_book',
         'couple_accounts',
         'couple_categories',
+        'couple_category_roles',
         'couple_monthly_budgets',
         'couple_fixed_expenses',
         'couple_monthly_goals',
@@ -2093,6 +2266,7 @@
             if (book.settings) {
                 accounts = book.settings.accounts;
                 categories = book.settings.categories;
+                categoryRoles = book.settings.categoryRoles || {};
                 monthlyBudgets = book.settings.monthlyBudgets;
                 fixedExpenses = book.settings.fixedExpenses;
                 monthlyGoals = book.settings.monthlyGoals;
@@ -2101,6 +2275,7 @@
                 appTitle = book.settings.title;
             }
             currentBookTab = tab;
+            if (tab === 'mine') ownBookLoaded = true;
             document.getElementById('tabMine').classList.toggle('active', tab === 'mine');
             document.getElementById('tabPartner').classList.toggle('active', tab === 'partner');
             document.body.classList.toggle('read-only-mode', tab === 'partner');
@@ -2150,7 +2325,7 @@
         }
 
         renderList(listData);
-        renderCalendar(currentMonthTransactions);
+        renderCalendar(currentMonthTransactions.filter(isCashFlow));
         renderCharts(currentMonthTransactions);
         updateSummary(currentMonthTransactions);
         updateMonthlySummary();
@@ -2158,37 +2333,102 @@
         renderMonthlyReportTeaser();
     }
 
-    // 지난달 리포트 한 줄 미리보기. 항상 "실제 지난달"(currentDate로 보고 있는
-    // 달과 무관) 기준이라 달력을 넘겨도 바뀌지 않는다. 기록이 없으면 조용히 숨긴다.
+    function transactionRole(tx, roles = categoryRoles) {
+        const role = roles[tx.category];
+        if (Object.hasOwn(roleLabels, role)) return role;
+        // 미지정 카테고리는 기존 저축률 계산과 호환한다.
+        if (tx.category === '투자손익') return 'valuation';
+        if (tx.category === '투자금액' && tx.type === 'expense') return 'asset';
+        return tx.type === 'income' ? 'income' : 'consumption';
+    }
+
+    function isCashFlow(tx) {
+        const role = transactionRole(tx);
+        return role !== 'valuation' && role !== 'transfer';
+    }
+
+    function summarizeSavings(entries, roles = categoryRoles) {
+        const income = Object.create(null);
+        const consumption = Object.create(null);
+        const excluded = new Map();
+        let valuation = 0;
+        for (const tx of entries) {
+            const role = transactionRole(tx, roles);
+            const amount = Number(tx.amount) || 0;
+            const signed = tx.type === 'income' ? amount : -amount;
+            if (role === 'income') {
+                income[tx.category] = (income[tx.category] || 0) + signed;
+            } else if (role === 'consumption') {
+                consumption[tx.category] = (consumption[tx.category] || 0) - signed;
+            } else {
+                if (role === 'valuation') valuation += signed;
+                const direction = tx.type === 'income' ? '수입' : '지출';
+                const label = roleLabels[role] + ' · ' + tx.category + ' (' + direction + ')';
+                excluded.set(label, (excluded.get(label) || 0) + amount);
+            }
+        }
+        const sum = group => Object.values(group).reduce((total, value) => total + value, 0);
+        const totalIncome = sum(income);
+        const totalConsumption = sum(consumption);
+        const savings = totalIncome - totalConsumption;
+        const rate = totalIncome > 0 ? savings / totalIncome * 100 : null;
+        return { income, consumption, excluded, valuation, totalIncome, totalConsumption, savings, rate };
+    }
+
+    function renderSavingsDetails(summary) {
+        const details = document.createElement('details');
+        details.className = 'savings-details';
+        const title = document.createElement('summary');
+        title.textContent = '저축액 계산 내역 · ' + summary.savings.toLocaleString() + '원';
+        details.append(title);
+
+        function addRow(name, amount, bold = false) {
+            const row = document.createElement('div');
+            row.className = 'd-flex justify-content-between gap-2 py-1';
+            if (bold) row.classList.add('fw-bold', 'border-top', 'mt-1');
+            const label = document.createElement('span');
+            label.textContent = name;
+            const value = document.createElement('span');
+            value.className = 'amount-num';
+            value.textContent = amount.toLocaleString() + '원';
+            row.append(label, value);
+            details.append(row);
+        }
+
+        addRow('소득', summary.totalIncome, true);
+        for (const [name, amount] of Object.entries(summary.income)) addRow(name, amount);
+        addRow('소비', summary.totalConsumption, true);
+        for (const [name, amount] of Object.entries(summary.consumption)) addRow(name, amount);
+        addRow('저축액 (소득 − 소비)', summary.savings, true);
+        if (summary.excluded.size) {
+            const heading = document.createElement('div');
+            heading.className = 'mt-3 text-muted fw-bold';
+            heading.textContent = '저축률 계산에서 제외';
+            details.append(heading);
+            for (const [name, amount] of summary.excluded) addRow(name, amount);
+        }
+        return details;
+    }
+
     function renderMonthlyReportTeaser() {
         const teaserEl = document.getElementById('monthlyReportTeaser');
-        const boxEl = document.getElementById('monthlyReportTeaserBox');
-        if (!teaserEl || !boxEl) return;
-
         const lastMonthDate = new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1);
         const key = getMonthKey(lastMonthDate);
         const monthTx = transactions.filter(t => t.date.startsWith(key));
-
-        if (monthTx.length === 0) {
-            boxEl.style.display = 'none';
+        if (!monthTx.length) {
+            teaserEl.textContent = '월간 리포트 보기';
             return;
         }
-        boxEl.style.display = 'flex';
-
-        const income = monthTx.filter(t => t.type === 'income' && t.category !== '투자손익').reduce((s, t) => s + (parseInt(t.amount) || 0), 0);
-        const expense = monthTx.filter(t => t.type === 'expense' && t.category !== '투자손익').reduce((s, t) => s + (parseInt(t.amount) || 0), 0);
-        // 저축률 계산에서는 투자금액을 지출로 치지 않는다 (renderMonthlyReport와 동일한 정의)
-        const expenseForSavings = monthTx.filter(t => t.type === 'expense' && t.category !== '투자손익' && t.category !== '투자금액').reduce((s, t) => s + (parseInt(t.amount) || 0), 0);
-        const savingsRateText = income > 0 ? ` · 저축률 <b>${(((income - expenseForSavings) / income) * 100).toFixed(1)}%</b>` : '';
-
-        teaserEl.innerHTML = `📝 ${lastMonthDate.getMonth() + 1}월 리포트: <b>${formatManwon(income)}</b> 벌고 <b>${formatManwon(expense)}</b> 썼어요${savingsRateText}`;
+        const { totalIncome, totalConsumption, rate } = summarizeSavings(monthTx);
+        const rateText = rate === null ? '' : ` · 저축률 <b>${rate.toFixed(1)}%</b>`;
+        teaserEl.innerHTML = `📝 ${lastMonthDate.getMonth() + 1}월 리포트 · 소득 <b>${formatManwon(totalIncome)}</b> · 소비 <b>${formatManwon(totalConsumption)}</b>${rateText}`;
     }
 
     // 특정 달의 upToDay일까지 누적 지출. categoryName을 주면 그 카테고리만 좁혀서 계산한다.
     // (이번 달 요약 줄, 카테고리 상세의 전월 대비 비교에서 공통으로 쓴다)
     function expenseUpToDay(monthKey, upToDay, categoryName) {
         return transactions
-            .filter(t => t.type === 'expense' && t.category !== '투자손익' && t.date.startsWith(monthKey))
+            .filter(t => t.type === 'expense' && isCashFlow(t) && t.date.startsWith(monthKey))
             .filter(t => !categoryName || t.category === categoryName)
             .filter(t => parseInt(t.date.slice(8, 10), 10) <= upToDay)
             .reduce((sum, t) => sum + (parseInt(t.amount) || 0), 0);
@@ -2367,13 +2607,13 @@
         }
 
         // 월별 요약
-        // 추가: '투자손익' 카테고리는 월 수입/지출에서도 제외
+        // 자산 이동은 입출금에 포함하되 내부 이체와 가치 변동은 제외한다.
         const monthIncome = currentData
-            .filter(t => t.type === 'income' && t.category !== '투자손익')
+            .filter(t => t.type === 'income' && isCashFlow(t))
             .reduce((acc, cur) => acc + (parseInt(cur.amount) || 0), 0);
 
         const monthExpense = currentData
-            .filter(t => t.type === 'expense' && t.category !== '투자손익')
+            .filter(t => t.type === 'expense' && isCashFlow(t))
             .reduce((acc, cur) => acc + (parseInt(cur.amount) || 0), 0);
 
         document.getElementById('monthIncome').innerText = monthIncome.toLocaleString() + "원";
@@ -2385,7 +2625,7 @@
 
         // 예산 업데이트 (배분 잔액 = 총 수입, 생활비 = 총지출 - 배분제외)
         const excludedExpenses = currentData
-            .filter(t => t.type === 'expense' && t.excludeFromBudget && t.category !== '투자손익')
+            .filter(t => t.type === 'expense' && t.excludeFromBudget && isCashFlow(t))
             .reduce((sum, t) => sum + (parseInt(t.amount) || 0), 0);
         const realBudget = monthIncome;
         const realExpense = monthExpense - excludedExpenses;
@@ -2415,8 +2655,7 @@
     let pieChartCategoryData = {}; // 클릭 시 참조용
 
     function renderCharts(data) {
-        // 투자손익 제외한 데이터
-        const filteredData = data.filter(t => t.category !== '투자손익');
+        const filteredData = data.filter(isCashFlow);
 
         // 파이 차트용 지출 카테고리 집계
         const categoryExpenses = {};
@@ -2682,19 +2921,20 @@
             return;
         }
 
-        const income = monthTx.filter(t => t.type === 'income' && t.category !== '투자손익').reduce((s, t) => s + (parseInt(t.amount) || 0), 0);
-        const expense = monthTx.filter(t => t.type === 'expense' && t.category !== '투자손익').reduce((s, t) => s + (parseInt(t.amount) || 0), 0);
+        const summary = summarizeSavings(monthTx);
+        const { totalIncome, totalConsumption, rate, consumption: thisMonthByCategory } = summary;
+        const previous = summarizeSavings(transactions.filter(t => t.date.startsWith(prevKey)));
 
         headlineEl.innerHTML = `
             <div class="report-headline">
                 <div class="report-headline-col">
-                    <div class="report-headline-label">수입</div>
-                    <div class="report-headline-value income-text">${formatManwon(income)}</div>
+                    <div class="report-headline-label">소득</div>
+                    <div class="report-headline-value income-text">${formatManwon(totalIncome)}</div>
                 </div>
                 <div class="report-headline-divider"></div>
                 <div class="report-headline-col">
-                    <div class="report-headline-label">지출</div>
-                    <div class="report-headline-value expense-text">${formatManwon(expense)}</div>
+                    <div class="report-headline-label">소비</div>
+                    <div class="report-headline-value expense-text">${formatManwon(totalConsumption)}</div>
                 </div>
             </div>
         `;
@@ -2702,27 +2942,17 @@
         // 각 줄은 { label, text } 형태로 모아뒀다가 마지막에 영수증 항목처럼 그린다.
         const lines = [];
 
-        // 저축률 (현금흐름 기준: 수입 - 지출). 순자산 증가분과는 별개 지표로 아래에서 따로 보여준다.
-        // 투자금액은 소비가 아니라 자산을 옮긴 것뿐이라 지출로 치지 않는다
-        // (다른 줄에서 쓰는 '지출' 총액과는 다른, 저축률 전용 정의).
-        if (income > 0) {
-            const expenseForSavings = monthTx.filter(t => t.type === 'expense' && t.category !== '투자손익' && t.category !== '투자금액').reduce((s, t) => s + (parseInt(t.amount) || 0), 0);
-            const savingsAmount = income - expenseForSavings;
-            const savingsRate = (savingsAmount / income) * 100;
-            const prevTx = transactions.filter(t => t.date.startsWith(prevKey));
-            const prevIncome = prevTx.filter(t => t.type === 'income' && t.category !== '투자손익').reduce((s, t) => s + (parseInt(t.amount) || 0), 0);
-            const prevExpenseForSavings = prevTx.filter(t => t.type === 'expense' && t.category !== '투자손익' && t.category !== '투자금액').reduce((s, t) => s + (parseInt(t.amount) || 0), 0);
-
-            if (prevIncome > 0) {
-                const prevSavingsRate = ((prevIncome - prevExpenseForSavings) / prevIncome) * 100;
-                const rateDiff = savingsRate - prevSavingsRate;
-                const rateDiffText = Math.abs(rateDiff) < 0.05
-                    ? '지난달과 비슷해요'
-                    : `지난달보다 ${Math.abs(rateDiff).toFixed(1)}%p ${rateDiff > 0 ? '올랐어요' : '내렸어요'}`;
-                lines.push({ label: '저축률', text: `저축률은 <b>${savingsRate.toFixed(1)}%</b>(${formatManwon(savingsAmount)})로 ${rateDiffText}.` });
-            } else {
-                lines.push({ label: '저축률', text: `저축률은 <b>${savingsRate.toFixed(1)}%</b>(${formatManwon(savingsAmount)})예요.` });
+        if (rate === null) {
+            lines.push({ label: '저축률', text: '소득이 0원 이하여서 저축률을 계산할 수 없어요.' });
+        } else {
+            let comparison = '';
+            if (previous.rate !== null) {
+                const diff = rate - previous.rate;
+                comparison = Math.abs(diff) < 0.05
+                    ? '지난달과 비슷해요.'
+                    : `지난달보다 ${Math.abs(diff).toFixed(1)}%p ${diff > 0 ? '올랐어요' : '내렸어요'}.`;
             }
+            lines.push({ label: '저축률', text: `<b>${rate.toFixed(1)}%</b> · 저축액 ${formatManwon(summary.savings)}${comparison ? '<br>' + comparison : ''}` });
         }
 
         // 카테고리별 최근 3개월 평균과 비교해 가장 크게 벌어진 카테고리 하나만 짚어준다.
@@ -2731,18 +2961,9 @@
         const priorMonthKeys = [1, 2, 3].map(i => getMonthKey(new Date(monthlyReportDate.getFullYear(), monthlyReportDate.getMonth() - i, 1)));
         const hasFull3MonthHistory = priorMonthKeys.every(k => transactions.some(t => t.date.startsWith(k)));
 
-        // 투자금액은 소비가 아니라 자산 이동이라 카테고리 분석(1위 지출, 3개월 평균 비교)에서도 뺀다.
-        const thisMonthByCategory = {};
-        monthTx.filter(t => t.type === 'expense' && t.category !== '투자손익' && t.category !== '투자금액')
-            .forEach(t => { thisMonthByCategory[t.category] = (thisMonthByCategory[t.category] || 0) + (parseInt(t.amount) || 0); });
-
         if (hasFull3MonthHistory) {
-            const categories3moTotal = {};
-            priorMonthKeys.forEach(k => {
-                transactions.filter(t => t.type === 'expense' && t.category !== '투자손익' && t.category !== '투자금액' && t.date.startsWith(k))
-                    .forEach(t => { categories3moTotal[t.category] = (categories3moTotal[t.category] || 0) + (parseInt(t.amount) || 0); });
-            });
-
+            const priorTx = transactions.filter(t => priorMonthKeys.includes(t.date.slice(0, 7)));
+            const categories3moTotal = summarizeSavings(priorTx).consumption;
             let biggestDiffCat = null, biggestDiff = 0;
             Object.keys(thisMonthByCategory).forEach(cat => {
                 const avg = (categories3moTotal[cat] || 0) / 3;
@@ -2757,13 +2978,12 @@
         }
 
         // 이번 달 지출 1위 카테고리, 지난달과 다르면 지난달 1위도 같이 짚어준다.
-        const topCatThis = Object.keys(thisMonthByCategory).sort((a, b) => thisMonthByCategory[b] - thisMonthByCategory[a])[0];
+        function topConsumption(group) {
+            return Object.keys(group).filter(name => group[name] > 0).sort((a, b) => group[b] - group[a])[0];
+        }
+        const topCatThis = topConsumption(thisMonthByCategory);
         if (topCatThis) {
-            const prevByCategory = {};
-            transactions.filter(t => t.type === 'expense' && t.category !== '투자손익' && t.category !== '투자금액' && t.date.startsWith(prevKey))
-                .forEach(t => { prevByCategory[t.category] = (prevByCategory[t.category] || 0) + (parseInt(t.amount) || 0); });
-            const topCatPrev = Object.keys(prevByCategory).sort((a, b) => prevByCategory[b] - prevByCategory[a])[0];
-
+            const topCatPrev = topConsumption(previous.consumption);
             let topLine = `이번 달은 <b>${topCatThis}</b>${josa이가(topCatThis)} 가장 많이 나갔어요 (${formatManwon(thisMonthByCategory[topCatThis])}).`;
             if (topCatPrev && topCatPrev !== topCatThis) {
                 topLine += ` 지난달엔 ${topCatPrev}${josa이가(topCatPrev)} 1위였어요.`;
@@ -2771,31 +2991,30 @@
             lines.push({ label: '1위 지출', text: topLine });
         }
 
-        // 순자산 증가분 + 그중 투자수익 분리 ('투자손익' 카테고리 거래 합)
+        // 계좌에 기록된 자산 증감과 분류된 가치 변동을 함께 보여준다.
         if (monthlyAssetsData[key] !== undefined && monthlyAssetsData[prevKey] !== undefined) {
             const assetDiff = monthlyAssetsData[key] - monthlyAssetsData[prevKey];
-            const investProfit = monthTx.filter(t => t.category === '투자손익')
-                .reduce((s, t) => s + (t.type === 'income' ? (parseInt(t.amount) || 0) : -(parseInt(t.amount) || 0)), 0);
-
             if (assetDiff >= 0) {
-                let assetLine = `총자산은 <b class="income-text">${formatManwon(assetDiff)}</b> 늘었어요`;
-                assetLine += investProfit !== 0 ? `. 그중 ${formatManwon(investProfit)}은 투자수익이에요.` : '.';
-                lines.push({ label: '순자산', text: assetLine });
+                lines.push({ label: '순자산', text: `총자산은 <b class="income-text">${formatManwon(assetDiff)}</b> 늘었어요.` });
             } else {
                 lines.push({ label: '순자산', text: `총자산은 <b class="expense-text">${formatManwon(Math.abs(assetDiff))}</b> 줄었어요.` });
             }
         }
 
+        if (summary.valuation !== 0) {
+            lines.push({ label: '가치 변동', text: `기록한 자산 가치 변동은 <b>${summary.valuation.toLocaleString()}원</b>이에요.` });
+        }
+
         // 고정비 비율 ('고정' 카테고리 = 고정지출 일괄등록 시 자동으로 붙는 카테고리)
         const fixedExpenseTotal = thisMonthByCategory['고정'] || 0;
-        if (fixedExpenseTotal > 0) {
-            const fixedRatio = Math.round((fixedExpenseTotal / expense) * 100);
-            lines.push({ label: '고정비', text: `고정비 비율은 지출의 <b>${fixedRatio}%</b>예요.` });
+        if (fixedExpenseTotal > 0 && totalConsumption > 0) {
+            const fixedRatio = Math.round((fixedExpenseTotal / totalConsumption) * 100);
+            lines.push({ label: '고정비', text: `고정비 비율은 소비의 <b>${fixedRatio}%</b>예요.` });
         }
 
         // 무지출일 수
         const daysInReportMonth = new Date(monthlyReportDate.getFullYear(), monthlyReportDate.getMonth() + 1, 0).getDate();
-        const spendingDays = new Set(monthTx.filter(t => t.type === 'expense' && t.category !== '투자손익').map(t => t.date));
+        const spendingDays = new Set(monthTx.filter(t => t.type === 'expense' && transactionRole(t) === 'consumption').map(t => t.date));
         lines.push({ label: '무지출', text: `이 달의 무지출일은 <b>${daysInReportMonth - spendingDays.size}일</b>이었어요.` });
 
         contentEl.innerHTML = lines.map(l => `
@@ -2804,6 +3023,7 @@
                 <div class="report-line-text">${l.text}</div>
             </div>
         `).join('');
+        contentEl.firstElementChild.after(renderSavingsDetails(summary));
     }
 
     // 자산 변동 리포트 기능
@@ -2847,7 +3067,7 @@
             let mInc = 0;
             let mExp = 0;
             monthTransactions.forEach(t => {
-                if (t.category === '투자손익') return; // 평가액 변동은 현금 흐름에서 제외
+                if (!isCashFlow(t)) return;
                 if (t.type === 'income') mInc += t.amount;
                 if (t.type === 'expense') mExp += t.amount;
             });
@@ -2930,6 +3150,7 @@
             annualSavingsGoals: annualSavingsGoals,
             accounts: accounts,
             categories: categories,
+            categoryRoles: categoryRoles,
             monthlyBudgets: monthlyBudgets,
             fixedExpenses: fixedExpenses
         };
@@ -3003,6 +3224,7 @@
                     localStorage.setItem('couple_annual_savings_goals', JSON.stringify(data.annualSavingsGoals || {}));
                     localStorage.setItem('couple_accounts', JSON.stringify(data.accounts || []));
                     localStorage.setItem('couple_categories', JSON.stringify(data.categories || ['식비', '교통', '쇼핑', '주거/통신', '월급', '기타']));
+                    localStorage.setItem('couple_category_roles', JSON.stringify(data.categoryRoles || {}));
                     localStorage.setItem('couple_monthly_budgets', JSON.stringify(data.monthlyBudgets || {}));
                     localStorage.setItem('couple_fixed_expenses', JSON.stringify(data.fixedExpenses || []));
                     try {
@@ -3084,8 +3306,10 @@
                 const ratio = dayExpense / maxDayExpense;
                 if (ratio >= 0.6) intensityClass = 'day-heavy';
                 else if (ratio >= 0.25) intensityClass = 'day-medium';
-            } else if (dayExpense === 0 && dateStr <= todayStr) {
-                intensityClass = 'day-quiet';
+            }
+            const spent = dayTransactions.some(t => t.type === 'expense' && transactionRole(t) === 'consumption');
+            if (!spent && dateStr <= todayStr) {
+                if (dayExpense === 0) intensityClass = 'day-quiet';
                 noSpendCount++;
             }
 

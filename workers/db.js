@@ -47,7 +47,7 @@ const DEFAULT_CATEGORIES = ['식비', '교통', '쇼핑', '주거/통신', '투�
 
 export async function getSettings(db, memberId) {
     const row = await db.prepare(
-        'SELECT title, accounts_json, categories_json, monthly_budgets_json, fixed_expenses_json, monthly_goals_json, monthly_assets_json, annual_savings_goals_json FROM settings WHERE member_id = ?'
+        'SELECT title, accounts_json, categories_json, category_roles_json, monthly_budgets_json, fixed_expenses_json, monthly_goals_json, monthly_assets_json, annual_savings_goals_json FROM settings WHERE member_id = ?'
     ).bind(memberId).first();
 
     if (!row) {
@@ -55,6 +55,7 @@ export async function getSettings(db, memberId) {
             title: '커플 가계부',
             accounts: [],
             categories: DEFAULT_CATEGORIES,
+            categoryRoles: {},
             monthlyBudgets: {},
             fixedExpenses: [],
             monthlyGoals: {},
@@ -67,6 +68,7 @@ export async function getSettings(db, memberId) {
         title: row.title,
         accounts: JSON.parse(row.accounts_json),
         categories: JSON.parse(row.categories_json),
+        categoryRoles: JSON.parse(row.category_roles_json),
         monthlyBudgets: JSON.parse(row.monthly_budgets_json),
         fixedExpenses: JSON.parse(row.fixed_expenses_json),
         monthlyGoals: JSON.parse(row.monthly_goals_json),
@@ -77,12 +79,13 @@ export async function getSettings(db, memberId) {
 
 export async function putSettings(db, memberId, settings) {
     await db.prepare(
-        `INSERT INTO settings (member_id, title, accounts_json, categories_json, monthly_budgets_json, fixed_expenses_json, monthly_goals_json, monthly_assets_json, annual_savings_goals_json, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        `INSERT INTO settings (member_id, title, accounts_json, categories_json, monthly_budgets_json, fixed_expenses_json, monthly_goals_json, monthly_assets_json, annual_savings_goals_json, updated_at, category_roles_json)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, COALESCE(?11, '{}'))
          ON CONFLICT(member_id) DO UPDATE SET
              title = excluded.title,
              accounts_json = excluded.accounts_json,
              categories_json = excluded.categories_json,
+             category_roles_json = COALESCE(?11, settings.category_roles_json),
              monthly_budgets_json = excluded.monthly_budgets_json,
              fixed_expenses_json = excluded.fixed_expenses_json,
              monthly_goals_json = excluded.monthly_goals_json,
@@ -99,7 +102,9 @@ export async function putSettings(db, memberId, settings) {
         JSON.stringify(settings.monthlyGoals || {}),
         JSON.stringify(settings.monthlyAssetsData || {}),
         JSON.stringify(settings.annualSavingsGoals || {}),
-        new Date().toISOString()
+        new Date().toISOString(),
+        // 구버전 앱이 다른 설정을 저장해도 기존 분류를 유지한다.
+        settings.categoryRoles == null ? null : JSON.stringify(settings.categoryRoles)
     ).run();
 }
 
@@ -121,6 +126,7 @@ export async function importBook(db, memberId, backup) {
         title: backup.appTitle,
         accounts: backup.accounts,
         categories: backup.categories,
+        categoryRoles: backup.categoryRoles || {},
         monthlyBudgets: backup.monthlyBudgets,
         fixedExpenses: backup.fixedExpenses,
         monthlyGoals: backup.monthlyGoals,
