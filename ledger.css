@@ -219,8 +219,19 @@ h2 small { font-size: 13px; color: var(--ink-sub); font-weight: 500; margin-left
 .calendar-grid b { font-size: 14px; }
 .calendar-grid .today b { color: var(--income); text-decoration: underline; }
 .calendar-grid .active { background: var(--mint); border-radius: 9px; box-shadow: inset 0 0 0 1px var(--income); }
-.calendar-grid .quiet::after { content: ''; background: #8bbca1; width: 5px; height: 5px; position: absolute; right: 14%; top: 15px; border-radius: 50%; }
-#noSpendBadge { color: var(--income); font-size: 13px; }
+.calendar-grid button.day-medium { background: rgba(122,46,34,.08); }
+.calendar-grid button.day-heavy { background: rgba(122,46,34,.16); }
+.calendar-grid button:hover { box-shadow: inset 0 0 0 1px var(--income); }
+.calendar-grid button:has(.praise-stamp) { grid-template-rows: 22px auto; justify-items: center; padding-block: 5px; }
+.calendar-grid .income-text + .praise-stamp { margin-top: 5px; }
+.praise-stamp {
+    display: inline-grid; place-items: center; width: 42px; height: 42px;
+    border: 1.5px solid currentColor; border-radius: 50%; color: var(--income);
+    box-shadow: inset 0 0 0 3px rgba(27,67,50,.15); transform: rotate(-9deg);
+    font-size: 9px; font-weight: 700; line-height: 1.25; text-align: center;
+    white-space: pre; pointer-events: none; vertical-align: middle;
+}
+#noSpendBadge { width: 60px; height: 60px; margin-left: 8px; font-size: 10px; }
 .analysis-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px; margin-block: 20px; }
 .chart-area { height: 310px; position: relative; }
 #analysisPage p { color: var(--ink-sub); font-size: 14px; margin-block: 12px; }
@@ -302,7 +313,9 @@ h2 small { font-size: 13px; color: var(--ink-sub); font-weight: 500; margin-left
     #historyRows > * { grid-template-columns: 1fr 1.45fr .8fr; padding: 12px 5px; }
     #historyRows > * > :is(:nth-child(2),:nth-child(3)) { display: none; }
     .calendar-grid button { font-size: 10px; }
-    .calendar-grid .quiet::after { right: 4%; }
+    .calendar-grid .praise-stamp { width: 34px; height: 34px; font-size: 7px; }
+    #noSpendBadge { width: 52px; height: 52px; font-size: 9px; margin-left: 3px; }
+    #calendarPanel .panel-head { flex-wrap: wrap; gap: 6px; }
     .modal-body { padding: 15px; }
     .modal-footer { padding: 10px; }
     .modal-footer .btn { padding: 11px; font-size: 14px; }

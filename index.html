@@ -360,7 +360,7 @@
             .account-actions   { justify-content: flex-start; min-width: 0; width: 100%; }
         }
     </style>
-    <link rel="stylesheet" href="ledger.css?v=7">
+    <link rel="stylesheet" href="ledger.css?v=8">
 </head>
 <body>
 <section class="welcome" id="welcome">
@@ -501,7 +501,7 @@
         </div>
         <section id="calendarPanel" class="panel" tabindex="-1">
             <div class="panel-head">
-                <h2><span class="section-month"></span> 달력 <small id="noSpendBadge"></small></h2>
+                <h2><span class="section-month"></span> 달력 <small class="praise-stamp" id="noSpendBadge" hidden></small></h2>
                 <button class="link-action" data-jump="entries">거래 내역 ↑</button>
             </div>
             <div id="calendarGrid" class="calendar-grid"></div>
@@ -2306,6 +2306,6 @@
     }
 
 </script>
-<script src="ledger.js?v=7"></script>
+<script src="ledger.js?v=8"></script>
 </body>
 </html>

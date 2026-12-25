@@ -256,27 +256,42 @@ function renderCalendar(entries) {
     const last = new Date(year, month + 1, 0).getDate();
     const today = dayKey(new Date());
     let quiet = 0;
+    const days = Array.from({ length: last }, (_, i) => ({
+        date: dayKey(new Date(year, month, i + 1)), income: 0, expense: 0, spent: false
+    }));
+    for (const tx of entries) {
+        const day = days[Number(tx.date.slice(-2)) - 1];
+        if (!day || !isCashFlow(tx)) continue;
+        day[tx.type] += Number(tx.amount);
+        if (tx.type === 'expense' && transactionRole(tx) === 'consumption') day.spent = true;
+    }
+    const peak = Math.max(...days.map(day => day.expense));
     for (const day of '일월화수목금토') {
         const label = document.createElement('small');
         label.textContent = day;
         grid.append(label);
     }
     for (let n = 1; n <= last; n++) {
-        const date = dayKey(new Date(year, month, n));
-        const day = entries.filter(t => t.date === date);
-        const amount = type => day.filter(t => t.type === type && isCashFlow(t)).reduce((sum, t) => sum + Number(t.amount), 0);
-        const expense = amount('expense');
-        const income = amount('income');
+        const { date, expense, income, spent } = days[n - 1];
         const cell = document.createElement('button');
         if (n === 1) cell.style.gridColumnStart = new Date(year, month, 1).getDay() + 1;
         cell.classList.toggle('active', selectedDate === date);
         cell.classList.toggle('today', today === date);
-        const noSpend = date <= today && !day.some(t => t.type === 'expense' && transactionRole(t) === 'consumption');
+        const noSpend = date <= today && !spent;
         if (noSpend) quiet++;
+        const ratio = peak > 0 ? expense / peak : 0;
+        if (ratio >= 0.6) cell.classList.add('day-heavy');
+        else if (ratio >= 0.25) cell.classList.add('day-medium');
         const brief = value => value >= 10000 ? Number((value / 10000).toFixed(1)) + '만' : value.toLocaleString();
         cell.innerHTML = `<b>${n}</b><span class="income-text">${income ? '+' + brief(income) : ''}</span>
             <span class="expense-text">${expense ? '−' + brief(expense) : ''}</span>`;
-        if (noSpend) cell.classList.add('quiet');
+        if (noSpend && !expense) {
+            const stamp = document.createElement('span');
+            stamp.className = 'praise-stamp';
+            stamp.textContent = '참\n잘했어요';
+            cell.lastElementChild.replaceWith(stamp);
+            if (!income) cell.querySelector('.income-text').remove();
+        }
         cell.title = `${date} · 수입 ${won(income)} · 지출 ${won(expense)}`;
         cell.onclick = () => {
             const nextDate = selectedDate === date ? null : date;
@@ -290,7 +305,10 @@ function renderCalendar(entries) {
         };
         grid.append(cell);
     }
-    byId('noSpendBadge').textContent = '무지출 ' + quiet + '일';
+    const badge = byId('noSpendBadge');
+    badge.hidden = quiet === 0;
+    badge.textContent = `무지출 ${quiet}일\n참 잘했어요`;
+    badge.title = '오늘까지 소비성 지출이 없는 날';
 }
 
 function clearSearch() {
