@@ -360,7 +360,7 @@
             .account-actions   { justify-content: flex-start; min-width: 0; width: 100%; }
         }
     </style>
-    <link rel="stylesheet" href="ledger.css?v=5">
+    <link rel="stylesheet" href="ledger.css?v=6">
 </head>
 <body>
 <section class="welcome" id="welcome">
@@ -464,7 +464,7 @@
                     </div>
                     <button id="dayFilter" class="small-action" hidden></button>
                     <span class="visually-hidden" role="status" id="savingsFeedback"></span>
-                    <div id="transactionList"></div>
+                    <div id="transactionList" role="region" aria-label="거래 내역 목록" tabindex="0"></div>
                 </section>
             </div>
             <aside id="composer" class="offcanvas-lg offcanvas-bottom owner-only" tabindex="-1" aria-labelledby="editorTitle">
@@ -2287,6 +2287,6 @@
     }
 
 </script>
-<script src="ledger.js?v=5"></script>
+<script src="ledger.js?v=6"></script>
 </body>
 </html>

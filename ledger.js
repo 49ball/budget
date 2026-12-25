@@ -324,6 +324,9 @@ function renderList() {
     byId('dayFilter').hidden = !selectedDate;
     byId('dayFilter').textContent = selectedDate + ' ×';
     const list = byId('transactionList');
+    const view = JSON.stringify([currentBookTab, month, selectedDate, typeFilter, term, order]);
+    if (list.dataset.view !== view) list.scrollTop = 0;
+    list.dataset.view = view;
     list.replaceChildren();
     let date = '';
     for (const tx of matches) {
