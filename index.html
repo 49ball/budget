@@ -81,36 +81,6 @@
             color: var(--ink);
         }
 
-        /* ── 자산 현황: 카드 3개 대신 통장처럼 한 줄로 구획해 나눈다 ── */
-        .assets-ledger {
-            display: flex;
-            background: #FBF9F3;
-            border: 1px solid var(--line-strong);
-            border-radius: var(--radius);
-            margin-bottom: 25px;
-        }
-        .assets-ledger .asset-block {
-            flex: 1;
-            padding: 16px 20px;
-            border-left: 1px dotted var(--line);
-        }
-        .assets-ledger .asset-block:first-child { border-left: none; }
-        .assets-ledger .asset-block .a-label {
-            font-size: 0.8rem; color: var(--ink-sub); margin-bottom: 6px; font-weight: 600;
-        }
-        .assets-ledger .asset-block .a-num {
-            font-family: var(--font-mono); font-variant-numeric: tabular-nums;
-            font-size: 1.5rem; font-weight: 700; letter-spacing: -0.01em;
-        }
-        .assets-ledger .asset-block .a-sub { font-size: 0.78rem; color: var(--ink-sub); margin-top: 6px; }
-        .assets-ledger .asset-block.clickable { cursor: pointer; }
-        .assets-ledger .asset-block.clickable:hover { background: rgba(27,67,50,0.04); }
-        @media (max-width: 768px) {
-            .assets-ledger { flex-direction: column; }
-            .assets-ledger .asset-block { border-left: none; border-top: 1px dotted var(--line); }
-            .assets-ledger .asset-block:first-child { border-top: none; }
-        }
-
         .savings-preview {
             padding: 12px;
             border: 1px solid var(--line);
@@ -234,17 +204,6 @@
 
         .expense-text { color: var(--expense); }
         .income-text  { color: var(--income); }
-
-        /* 주식 자산 수익률 정보: display:none으로 뚝 나타나지 않고 서랍처럼 펼쳐진다.
-           내용 높이를 픽셀로 추측하지 않도록 grid-template-rows 0fr→1fr 방식을 쓴다. */
-        #investReturnInfo {
-            display: grid;
-            grid-template-rows: 0fr;
-            opacity: 0;
-            transition: grid-template-rows 200ms ease-out, opacity 160ms ease-out;
-        }
-        #investReturnInfo.open { grid-template-rows: 1fr; opacity: 1; }
-        .invest-return-inner { overflow: hidden; min-height: 0; margin-top: 8px; border-top: 1px dotted var(--line); padding-top: 8px; }
 
         /* ── Table ── */
         .table {
@@ -401,7 +360,7 @@
             .account-actions   { justify-content: flex-start; min-width: 0; width: 100%; }
         }
     </style>
-    <link rel="stylesheet" href="ledger.css?v=1">
+    <link rel="stylesheet" href="ledger.css?v=2">
 </head>
 <body>
 <section class="welcome" id="welcome">
@@ -465,10 +424,11 @@
             </div>
             <div class="period-tools">
                 <span id="syncState" role="status"></span>
-                <button id="savingsSettings" class="small-action owner-only" onclick="openCategoryModal()"><i class="bi bi-sliders"></i> 저축률 설정</button>
+                <button id="savingsSettings" class="small-action owner-only" onclick="openCategoryModal()"><i class="bi bi-sliders"></i> 저축률 기준 설정</button>
+                <button id="refreshPrices" class="small-action owner-only" onclick="syncAllStockPrices()" hidden><i class="bi bi-arrow-repeat"></i> 시세 업데이트</button>
             </div>
         </div>
-        <section class="overview" aria-label="월별 요약">
+        <section class="overview" id="monthlyOverview" aria-label="월별 요약">
             <button class="savings-face" id="monthlyReportTeaserBox" onclick="openMonthlyReport()">
                 <span><small>저축액 <i class="bi bi-chevron-right"></i></small><strong id="netSaved"></strong></span>
                 <span id="rateDial"><span>저축률<b id="netRate"></b></span></span>
@@ -508,24 +468,13 @@
                         <button class="link-action" id="fixedButton" onclick="openFixedExpenseModal()"><i class="bi bi-arrow-repeat"></i> 고정 지출</button>
                         <button class="icon-btn d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#composer" aria-label="닫기"><i class="bi bi-x-lg"></i></button>
                     </div>
-                    <div class="switcher" id="entryModes">
-                        <button data-mode="quick" class="active"><i class="bi bi-lightning-charge-fill"></i> 빠른 입력</button>
-                        <button data-mode="detail">상세 입력</button>
-                    </div>
                     <fieldset id="editorFields">
                         <div class="day-picker">
                             <button class="icon-btn" aria-label="전날" id="prevDay"><i class="bi bi-chevron-left"></i></button>
                             <input type="date" id="date" aria-label="입력 날짜" required>
                             <button class="icon-btn" aria-label="다음 날" id="nextDay"><i class="bi bi-chevron-right"></i></button>
                         </div>
-                        <form id="quickForm">
-                            <textarea id="quickText" aria-label="내용과 금액 빠른 입력" placeholder="점심 9500&#10;카페 4500" rows="2" maxlength="8000"></textarea>
-                            <div class="typing-help"><span>1~31만 입력하면 날짜 이동</span><span class="d-none d-lg-inline">줄바꿈 <kbd>Shift ↵</kbd></span><span class="d-lg-none">한 줄에 한 건씩</span></div>
-                            <div id="recentChoices"></div>
-                            <div id="quickPreview"></div>
-                            <button class="primary-action" id="quickSave"><span>저장하고 계속 입력</span><i class="bi bi-arrow-return-left"></i></button>
-                        </form>
-                        <form id="accountForm" hidden>
+                        <form id="accountForm">
                             <div class="entry-pair">
                                 <select class="form-select" id="type" aria-label="유형"><option value="expense">지출</option><option value="income">수입</option></select>
                                 <select class="form-select" id="category" aria-label="카테고리" required></select>
@@ -534,7 +483,7 @@
                             <input class="form-control" id="desc" placeholder="내용" aria-label="내용">
                             <label id="excludeBudgetArea"><input type="checkbox" id="excludeFromBudget"> 월수입 배분 잔액에서 제외</label>
                             <button class="primary-action" id="saveBtn">저장하고 계속 입력</button>
-                            <button type="button" class="btn btn-secondary w-100" id="cancelEditBtn" hidden onclick="cancelEdit()">수정 취소</button>
+                            <button type="button" class="btn btn-secondary w-100" id="cancelEditBtn" hidden onclick="resetEditor()">수정 취소</button>
                         </form>
                     </fieldset>
                     <div id="entryStatus" role="status"></div>
@@ -559,57 +508,60 @@
             </div>
         </section>
         <section id="assetsPage" hidden>
-            <div class="panel-head mb-3"><h2>보유 자산</h2><div class="d-flex gap-2">
-                <button class="small-action owner-only" onclick="syncAllStockPrices()">시세 업데이트</button>
-                <button class="small-action" onclick="openAssetTrendReport()">자산 변동</button>
-            </div></div>
-    <!-- 1. 자산 및 주식 현황: 통장처럼 한 줄에 괘선으로 구획을 나눈다 -->
-    <div class="assets-ledger">
-        <div class="asset-block">
-            <div class="a-label">현재 총 자산</div>
-            <div class="a-num" id="totalAsset">0원</div>
-            <div class="a-sub">등록된 자산 계좌 잔액 합계</div>
-            <hr style="border-color: var(--line); opacity: 1; margin: 10px 0;">
-            <div class="d-flex align-items-center justify-content-between">
-                <input type="month" id="saveAssetMonth" class="form-control form-control-sm text-center" style="max-width: 120px; font-size: 0.85rem;">
-                <button class="btn btn-sm btn-secondary fw-bold ms-2 owner-only" style="font-size: 0.85rem;" onclick="saveCurrentTotalAsset()">이 달의 자산으로 기록</button>
-            </div>
-            <hr style="border-color: var(--line); opacity: 1; margin: 10px 0;">
-            <div class="d-flex align-items-center justify-content-between mb-1">
-                <span class="a-sub" id="annualGoalLabel" style="margin:0;">연간 저축 목표</span>
-                <button class="btn btn-sm btn-secondary owner-only" style="font-size: 0.78rem; padding: 2px 10px;" onclick="editAnnualSavingsGoal()">목표 수정</button>
-            </div>
-            <div id="annualGoalProgress"></div>
-        </div>
-        <div class="asset-block clickable" onclick="openAccountManager('stock')" title="클릭하여 계좌 관리">
-            <div class="a-label">주식/투자 자산 <small style="font-size:0.85em">(클릭 관리)</small></div>
-            <div class="a-num" id="stockAssetDisplay">0원</div>
-            <div class="a-sub" id="stockAccountCount">* 등록된 계좌: 0개</div>
-            <div class="a-sub" id="priceUpdateStatus">시세 업데이트 전</div>
-            <div id="investReturnInfo">
-                <div class="invest-return-inner">
-                    <div class="d-flex justify-content-between" style="font-size:0.82rem;">
-                        <span class="a-sub" style="margin:0;">원금</span>
-                        <span class="amount-num" id="investPrincipal">0원</span>
+            <div class="asset-grid">
+                <section class="panel allocation">
+                    <h2>현재 총자산</h2>
+                    <strong id="totalAsset"></strong>
+                    <div id="assetMix" aria-hidden="true"><div></div></div>
+                    <div class="allocation-row"><span>주식·투자</span><small id="stockShare"></small><b id="stockAssetDisplay"></b></div>
+                    <div class="allocation-row"><span>예적금</span><small id="savingsShare"></small><b id="savingsAssetDisplay"></b></div>
+                    <div id="investReturnInfo" hidden>
+                        <div>투자 원금 <b id="investPrincipal"></b></div>
+                        <div>평가손익 <b id="investProfit"></b></div>
+                        <small>평단가와 수량을 입력한 종목 기준</small>
                     </div>
-                    <div class="d-flex justify-content-between" style="font-size:0.82rem;">
-                        <span class="a-sub" style="margin:0;">평가손익</span>
-                        <span class="amount-num" id="investProfit">0원</span>
+                </section>
+                <section class="panel trend">
+                    <div class="panel-head"><h2>월별 총자산</h2><small id="assetPeriod"></small></div>
+                    <div class="trend-info">
+                        <div id="assetChange"></div>
+                        <button class="link-action" id="jumpToRecords">월별 기록 <i class="bi bi-arrow-down"></i></button>
                     </div>
-                    <div class="d-flex justify-content-between fw-bold" style="font-size:0.88rem; margin-top:2px;">
-                        <span>수익률</span>
-                        <span class="amount-num" id="investReturnRate">0%</span>
+                    <div class="trend-plot">
+                        <canvas id="assetTrendChart" role="img" aria-label="월별 총자산 추이. 아래 월별 기록에서 금액을 확인하세요."></canvas>
+                        <p id="noRecords" hidden></p>
                     </div>
-                </div>
+                </section>
             </div>
-        </div>
-        <div class="asset-block clickable" onclick="openAccountManager('savings')" title="클릭하여 계좌 관리">
-            <div class="a-label">예적금 자산 <small style="font-size:0.85em">(클릭 관리)</small></div>
-            <div class="a-num" id="savingsAssetDisplay">0원</div>
-            <div class="a-sub" id="savingsAccountCount">* 등록된 계좌: 0개</div>
-        </div>
-    </div>
-
+            <div id="holdings" class="asset-grid holdings">
+                <section class="panel">
+                    <div class="panel-head"><h2>주식·투자 <small id="stockAccountCount"></small></h2>
+                        <button class="small-action owner-only" onclick="openAccountManager('stock')">투자 계좌 관리</button>
+                    </div>
+                    <div id="stockRows"></div>
+                    <small id="priceUpdateStatus"></small>
+                </section>
+                <section class="panel">
+                    <div class="panel-head"><h2>예적금 <small id="savingsAccountCount"></small></h2>
+                        <button class="small-action owner-only" onclick="openAccountManager('savings')">예적금 관리</button>
+                    </div>
+                    <div id="savingsRows"></div>
+                    <div class="panel-head goal-heading"><h2 id="annualGoalLabel"></h2>
+                        <button class="link-action owner-only" onclick="editAnnualSavingsGoal()">목표 수정</button>
+                    </div>
+                    <div id="annualGoalProgress"></div>
+                </section>
+            </div>
+            <section id="records" class="panel records" tabindex="-1">
+                <h2>월별 기록</h2>
+                <form id="recordAsset" class="owner-only">
+                    <input type="month" id="saveAssetMonth" class="form-control" aria-label="기록할 달" required>
+                    <input id="manualAssetAmount" class="form-control" inputmode="numeric" aria-label="총자산 직접 입력" placeholder="총자산 직접 입력 (원)">
+                    <button class="small-action" id="useBalance" type="button">현재 잔액 불러오기</button>
+                    <button class="primary-action">기록 저장</button>
+                </form>
+                <div id="monthlyAssetRecordList"></div>
+            </section>
         </section>
     </main>
 </div>
@@ -623,19 +575,20 @@
     <div class="modal-dialog modal-dialog-scrollable">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">저축률 설정 · 카테고리 관리</h5>
+                <h5 class="modal-title">카테고리별 저축률 설정</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
                 <div class="savings-preview mb-2" id="savingsPreview">
                     <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
-                        <label for="previewMonth" class="fw-bold">기존 내역 미리보기</label>
+                        <label for="previewMonth" class="fw-bold">적용 전 미리보기</label>
                         <select id="previewMonth" class="form-select" onchange="renderSavingsPreview()"></select>
                     </div>
                     <output id="previewResult" class="mt-2 d-block" aria-live="polite"></output>
                     <div class="small text-muted" id="previewFormula"></div>
                 </div>
                 <p class="small mb-2" id="categoryScope"></p>
+                <strong class="d-block mb-1">카테고리별로 돈의 성격을 선택하세요</strong>
                 <details class="small mb-3">
                     <summary>돈의 성격별 계산 방법</summary>
                     <div class="mt-2">
@@ -726,8 +679,7 @@
 
                 <h6 class="fw-bold text-info mb-2">💸 수입 / 지출 기록</h6>
                 <ul class="mb-3">
-                    <li>빠른 입력에 <strong>점심 9500</strong>처럼 한 줄에 한 건씩 쓰고 저장하세요. 1~31만 쓰면 날짜가 바뀌어요. PC에서는 Enter로 저장하고 Shift + Enter로 줄을 바꿔요.</li>
-                    <li><strong>+월급 3000000</strong>은 수입이에요. 최근 기록에서 추천한 분류를 확인하고 직접 바꿀 수 있어요.</li>
+                    <li>날짜, 유형, 카테고리, 금액, 내용을 입력하고 저장하세요. 다음 내역에도 날짜와 분류가 유지돼요.</li>
                     <li>유형을 <strong>수입</strong>으로 선택하면 이달 총수입에 합산되고, 예산이 자동 계산돼요.</li>
                     <li>기록된 내역을 클릭하면 수정 모드로 진입해요. 수정 후 저장하거나 취소 가능해요.</li>
                 </ul>
@@ -748,8 +700,8 @@
 
                 <h6 class="fw-bold text-success mb-2">투자 기록</h6>
                 <ul class="mb-3">
-                    <li>투자 매수/매도는 자산 탭의 <strong>주식/투자 자산</strong> 카드를 클릭해서 계좌 관리 창에서 직접 수정해요.</li>
-                    <li>저축률 설정에서 투자·적금을 <strong>자산 이동</strong>으로 설정하면 저축률 계산에서 빠져요. 월수입 배분 잔액 제외 여부는 거래마다 따로 선택해요.</li>
+                    <li>투자 매수/매도는 자산 탭의 <strong>투자 계좌 관리</strong>에서 직접 수정해요.</li>
+                    <li>저축률 기준 설정에서 투자·적금을 <strong>자산 이동</strong>으로 설정하면 저축률 계산에서 빠져요. 월수입 배분 잔액 제외 여부는 거래마다 따로 선택해요.</li>
                 </ul>
 
                 <h6 class="fw-bold text-danger mb-2">고정지출 관리</h6>
@@ -767,7 +719,7 @@
 
                 <h6 class="fw-bold mb-2" style="color:#1B4332;">자산 관리</h6>
                 <ul class="mb-3">
-                    <li><strong>주식/투자 자산</strong>, <strong>예적금 자산</strong> 카드를 클릭하면 각 계좌를 직접 관리할 수 있어요.</li>
+                    <li>자산 탭에서 계좌별 잔액과 수익률을 확인하세요. 매달 총자산을 기록하면 월별 변화가 그래프에 표시돼요.</li>
                     <li>시세 업데이트 버튼으로 주식·금 시세를 실시간 반영해요.</li>
                 </ul>
 
@@ -829,43 +781,6 @@
                 </div>
                 <div id="monthlyReportHeadline"></div>
                 <div id="monthlyReportContent"></div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- 자산 변동 리포트 모달 -->
-<div class="modal fade" id="assetTrendModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">총 자산 변동 리포트 (올해)</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-                <canvas id="assetTrendChart"></canvas>
-                <p class="text-center text-muted small mt-2">* 꺾은선: 직접 기록한 월별 총 자산 / 막대: 달마다의 단순 수입·지출 비교</p>
-                <hr>
-                <div class="mb-3">
-                    <h6 class="mb-2 fw-bold">자산 직접 기록</h6>
-                    <div class="row g-2 align-items-center">
-                        <div class="col-md-4">
-                            <input type="month" id="manualAssetMonth" class="form-control">
-                        </div>
-                        <div class="col-md-5">
-                            <input type="text" id="manualAssetAmount" class="form-control" placeholder="총 자산 금액">
-                        </div>
-                        <div class="col-md-3 d-grid">
-                            <button class="btn btn-primary owner-only" onclick="saveManualMonthlyAsset()">추가/수정</button>
-                        </div>
-                    </div>
-                </div>
-                <hr>
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                    <h6 class="mb-0 fw-bold">기록된 자산</h6>
-                    <small class="text-muted">잘못 기록한 달은 삭제할 수 있어요</small>
-                </div>
-                <div id="monthlyAssetRecordList" class="list-group small"></div>
             </div>
         </div>
     </div>
@@ -955,119 +870,6 @@
         }
     }
 
-    // 수동 총 자산 기록 기능
-    function saveCurrentTotalAsset() {
-        const monthVal = document.getElementById('saveAssetMonth').value; // YYYY-MM
-        if (!monthVal) {
-            alert("기록할 달을 선택해주세요.");
-            return;
-        }
-
-        const stockAsset = accounts.filter(a => a.type === 'stock').reduce((acc, cur) => acc + (parseInt(cur.balance) || 0), 0);
-        const savingsAsset = accounts.filter(a => a.type === 'savings').reduce((acc, cur) => acc + (parseInt(cur.balance) || 0), 0);
-
-        const currentTotalAsset = stockAsset + savingsAsset;
-
-        // 로컬 스토리지에 데이터 저장
-        if (monthlyAssetsData[monthVal] !== undefined && !confirm(monthVal + ' 자산 기록을 현재 잔액으로 바꿀까요?')) return;
-        monthlyAssetsData[monthVal] = currentTotalAsset;
-        saveMonthlyAssets();
-
-        alert(`[${monthVal}] 총 자산이 ${currentTotalAsset.toLocaleString()}원으로 기록되었습니다!\\n자산 변동 리포트에서 확인하실 수 있습니다.`);
-        
-        // 그래프가 띄워져 있다면 즉시 갱신
-        if (assetTrendChartInstance) {
-            renderAssetTrendChart();
-        }
-        renderMonthlyAssetRecords();
-    }
-
-    function parseKrwAmount(value) {
-        return parseInt(String(value || '').replace(/[^0-9-]/g, '')) || 0;
-    }
-
-    function getPreviousMonthKey(date) {
-        const prevMonth = new Date(date.getFullYear(), date.getMonth() - 1, 1);
-        return getMonthKey(prevMonth);
-    }
-
-    function resetManualMonthlyAssetForm() {
-        const monthInput = document.getElementById('manualAssetMonth');
-        const amountInput = document.getElementById('manualAssetAmount');
-        if (monthInput && !monthInput.value) {
-            monthInput.value = getPreviousMonthKey(currentDate);
-        }
-        if (amountInput) amountInput.value = '';
-    }
-
-    function saveManualMonthlyAsset() {
-        const monthInput = document.getElementById('manualAssetMonth');
-        const amountInput = document.getElementById('manualAssetAmount');
-        const monthVal = monthInput ? monthInput.value : '';
-        const amount = parseKrwAmount(amountInput ? amountInput.value : '');
-
-        if (!monthVal) {
-            alert("기록할 달을 선택해주세요.");
-            return;
-        }
-
-        if (amount <= 0) {
-            alert("기록할 총 자산 금액을 입력해주세요.");
-            return;
-        }
-
-        monthlyAssetsData[monthVal] = amount;
-        saveMonthlyAssets();
-        renderMonthlyAssetRecords();
-
-        if (assetTrendChartInstance) {
-            renderAssetTrendChart();
-        }
-
-        if (amountInput) amountInput.value = '';
-        alert(`[${monthVal}] 총 자산이 ${amount.toLocaleString()}원으로 기록되었습니다.`);
-    }
-
-    function deleteMonthlyAssetRecord(monthKey) {
-        if (monthlyAssetsData[monthKey] === undefined) return;
-
-        const amount = parseKrwAmount(monthlyAssetsData[monthKey]);
-        const confirmed = confirm(`[${monthKey}] 기록된 자산 ${amount.toLocaleString()}원을 삭제할까요?`);
-        if (!confirmed) return;
-
-        delete monthlyAssetsData[monthKey];
-        saveMonthlyAssets();
-        renderMonthlyAssetRecords();
-
-        if (assetTrendChartInstance) {
-            renderAssetTrendChart();
-        }
-    }
-
-    function renderMonthlyAssetRecords() {
-        const listEl = document.getElementById('monthlyAssetRecordList');
-        if (!listEl) return;
-
-        const records = Object.entries(monthlyAssetsData)
-            .filter(([key]) => /^\d{4}-\d{2}$/.test(key))
-            .sort(([a], [b]) => b.localeCompare(a));
-
-        if (records.length === 0) {
-            listEl.innerHTML = '<div class="text-muted py-2">아직 기록된 자산이 없습니다.</div>';
-            return;
-        }
-
-        listEl.innerHTML = records.map(([monthKey, amount]) => `
-            <div class="list-group-item d-flex justify-content-between align-items-center">
-                <div>
-                    <strong>${monthKey}</strong>
-                    <span class="text-muted ms-2">${parseKrwAmount(amount).toLocaleString()}원</span>
-                </div>
-                <button class="btn btn-outline-danger btn-sm owner-only" onclick="deleteMonthlyAssetRecord('${monthKey}')">삭제</button>
-            </div>
-        `).join('');
-    }
-
     function getMonthKey(date) {
         return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
     }
@@ -1097,8 +899,8 @@
         const input = prompt(`${year}년 저축 목표를 입력하세요 (원):`, currentGoal);
 
         if (input !== null) {
-            const val = parseInt(input);
-            if (!isNaN(val) && val >= 0) {
+            const val = parseAmount(input.trim());
+            if (val || input.trim() === '0') {
                 annualSavingsGoals[year] = val;
                 saveAnnualSavingsGoals();
                 renderAll();
@@ -1659,6 +1461,7 @@
         renderCategoryOptions();
         renderAll();
         categoryModal.hide();
+        notify('저축률 기준을 모든 달에 적용했어요.');
     }
 
     // 고정 지출 관리 기능
@@ -1753,11 +1556,6 @@
 
     function saveMonthlyGoals() {
         localStorage.setItem('couple_monthly_goals', JSON.stringify(monthlyGoals));
-        saveSettingsToServer();
-    }
-
-    function saveMonthlyAssets() {
-        localStorage.setItem('couple_monthly_assets', JSON.stringify(monthlyAssetsData));
         saveSettingsToServer();
     }
 
@@ -1956,13 +1754,13 @@
         labelEl.innerText = `${year}년 저축 목표`;
 
         if (goal <= 0) {
-            container.innerHTML = `<div class="a-sub" style="margin:0;">목표를 정하면 연초 대비 자산이 얼마나 늘었는지 보여줘요.</div>`;
+            container.innerHTML = `<div class="a-sub" style="margin:0;">목표를 정하면 올해 첫 기록 대비 자산 변화를 보여줘요.</div>`;
             return;
         }
 
         const yearRecords = Object.keys(monthlyAssetsData).filter(key => key.startsWith(`${year}-`)).sort();
         if (yearRecords.length === 0) {
-            container.innerHTML = `<div class="a-sub" style="margin:0;">${year}년 자산 기록이 아직 없어요. 위에서 먼저 기록해주세요.</div>`;
+            container.innerHTML = `<div class="a-sub" style="margin:0;">${year}년 자산 기록이 아직 없어요. 월별 기록에서 총자산을 저장해 주세요.</div>`;
             return;
         }
 
@@ -1978,7 +1776,7 @@
                 <div class="progress-bar ${barClass}" style="width: ${barWidth}%;"></div>
             </div>
             <div class="a-sub d-flex justify-content-between" style="margin:0;">
-                <span>연초 대비 <b class="amount-num" style="color: ${progressColor};">${progress >= 0 ? '+' : ''}${progress.toLocaleString()}원</b></span>
+                <span>${Number(yearRecords[0].slice(-2))}월 기록 대비 <b class="amount-num" style="color: ${progressColor};">${progress >= 0 ? '+' : ''}${progress.toLocaleString()}원</b></span>
                 <span>${percent}% · 목표 ${goal.toLocaleString()}원</span>
             </div>
         `;
@@ -1986,49 +1784,6 @@
 
     // 요약 정보 업데이트
     function updateSummary(currentData) {
-        // 자산기반 방식: 총자산은 수입/지출 누적이 아니라 계좌 잔액 합계만 사용
-        const stockAsset = accounts
-            .filter(a => a.type === 'stock')
-            .reduce((acc, cur) => acc + (parseInt(cur.balance) || 0), 0);
-
-        const savingsAsset = accounts
-            .filter(a => a.type === 'savings')
-            .reduce((acc, cur) => acc + (parseInt(cur.balance) || 0), 0);
-
-        document.getElementById('totalAsset').innerText =
-            (stockAsset + savingsAsset).toLocaleString() + "원";
-        updateAnnualSavingsGoalUI(stockAsset + savingsAsset);
-        document.getElementById('stockAssetDisplay').innerText = stockAsset.toLocaleString() + "원";
-        document.getElementById('stockAccountCount').innerText =
-            `* 등록된 계좌: ${accounts.filter(a => a.type === 'stock').length}개`;
-        document.getElementById('savingsAssetDisplay').innerText = savingsAsset.toLocaleString() + "원";
-        document.getElementById('savingsAccountCount').innerText =
-            `* 등록된 계좌: ${accounts.filter(a => a.type === 'savings').length}개`;
-
-        // 투자 원금 대비 수익률 계산
-        const investAccounts = accounts.filter(a =>
-            a.type === 'stock' && a.detailType === 'asset' &&
-            parseFloat(a.avgPrice) > 0 && parseFloat(a.quantity) > 0
-        );
-        const totalPrincipal = investAccounts.reduce((sum, a) => sum + Math.round(parseFloat(a.avgPrice) * parseFloat(a.quantity)), 0);
-        const totalInvestValue = investAccounts.reduce((sum, a) => sum + (parseInt(a.balance) || 0), 0);
-        const totalProfit = totalInvestValue - totalPrincipal;
-        const returnRate = totalPrincipal > 0 ? (totalProfit / totalPrincipal) * 100 : 0;
-
-        const returnInfoEl = document.getElementById('investReturnInfo');
-        if (totalPrincipal > 0) {
-            returnInfoEl.classList.add('open');
-            document.getElementById('investPrincipal').innerText = totalPrincipal.toLocaleString() + '원';
-            const profitEl = document.getElementById('investProfit');
-            profitEl.innerText = (totalProfit >= 0 ? '+' : '') + Math.round(totalProfit).toLocaleString() + '원';
-            profitEl.style.color = totalProfit >= 0 ? '#1B4332' : '#7A2E22';
-            const rateEl = document.getElementById('investReturnRate');
-            rateEl.innerText = (returnRate >= 0 ? '+' : '') + returnRate.toFixed(2) + '%';
-            rateEl.style.color = returnRate >= 0 ? '#1B4332' : '#7A2E22';
-        } else {
-            returnInfoEl.classList.remove('open');
-        }
-
         // 월별 요약
         // 자산 이동은 입출금에 포함하되 내부 이체와 가치 변동은 제외한다.
         const monthIncome = currentData
@@ -2068,7 +1823,6 @@
     // 4. 차트 (Chart.js)
     let barChartInstance = null;
     let pieChartInstance = null;
-    let assetTrendChartInstance = null;
     let categoryDetailModal = null;
     let pieChartCategoryData = {}; // 클릭 시 참조용
 
@@ -2442,112 +2196,6 @@
         contentEl.firstElementChild.after(renderSavingsDetails(summary));
     }
 
-    // 자산 변동 리포트 기능
-    let assetTrendModal = null;
-
-    function openAssetTrendReport() {
-        if (!assetTrendModal) {
-            assetTrendModal = new bootstrap.Modal(document.getElementById('assetTrendModal'));
-        }
-        assetTrendModal.show();
-        resetManualMonthlyAssetForm();
-        renderMonthlyAssetRecords();
-        setTimeout(renderAssetTrendChart, 300);
-    }
-
-    function renderAssetTrendChart() {
-        const ctx = document.getElementById('assetTrendChart').getContext('2d');
-        const year = currentDate.getFullYear();
-
-        const monthlyAssets = [];
-        const monthlyIncomes = [];
-        const monthlyExpenses = [];
-        const labels = [];
-
-        for (let m = 0; m < 12; m++) {
-            const monthStr = String(m + 1).padStart(2, '0');
-            const key = `${year}-${monthStr}`;
-            
-            // 기록된 데이터가 있으면 가져오고 없으면 null (건너뛰기 처리)
-            monthlyAssets.push(monthlyAssetsData[key] !== undefined ? monthlyAssetsData[key] : null);
-
-            const monthTransactions = transactions.filter(t => t.date.startsWith(key));
-            let mInc = 0;
-            let mExp = 0;
-            monthTransactions.forEach(t => {
-                if (!isCashFlow(t)) return;
-                if (t.type === 'income') mInc += t.amount;
-                if (t.type === 'expense') mExp += t.amount;
-            });
-            monthlyIncomes.push(mInc);
-            monthlyExpenses.push(mExp);
-            
-            labels.push(`${m + 1}월`);
-        }
-
-        if (assetTrendChartInstance) assetTrendChartInstance.destroy();
-        assetTrendChartInstance = new Chart(ctx, {
-            type: 'bar',
-            data: {
-                labels: labels,
-                datasets: [{
-                    type: 'line',
-                    label: '총 자산 추이 (기록됨)',
-                    data: monthlyAssets,
-                    borderColor: '#1B4332',
-                    backgroundColor: 'rgba(27, 67, 50, 0.12)',
-                    borderWidth: 2,
-                    fill: true,
-                    tension: 0.3,
-                    spanGaps: true, // 값이 비어있는 달을 넘어서 선을 이어줌
-                    yAxisID: 'y'
-                },
-                {
-                    type: 'bar',
-                    label: '월별 수입',
-                    data: monthlyIncomes,
-                    backgroundColor: 'rgba(27, 67, 50, 0.6)',
-                    borderRadius: 4,
-                    yAxisID: 'y1'
-                },
-                {
-                    type: 'bar',
-                    label: '월별 지출',
-                    data: monthlyExpenses,
-                    backgroundColor: 'rgba(122, 46, 34, 0.6)',
-                    borderRadius: 4,
-                    yAxisID: 'y1'
-                }]
-            },
-            options: {
-                responsive: true,
-                interaction: {
-                    mode: 'index',
-                    intersect: false,
-                },
-                plugins: {
-                    tooltip: { callbacks: { label: function(context) { return context.dataset.label + ': ' + context.parsed.y.toLocaleString() + '원'; } } }
-                },
-                scales: {
-                    y: { 
-                        type: 'linear',
-                        display: true,
-                        position: 'left',
-                        title: { display: true, text: '총 자산 (원)' },
-                    },
-                    y1: {
-                        type: 'linear',
-                        display: true,
-                        position: 'right',
-                        title: { display: true, text: '수입/지출 (원)' },
-                        grid: { drawOnChartArea: false },
-                        beginAtZero: true
-                    }
-                }
-            }
-        });
-    }
-
     // 7. 데이터 백업 및 복구 기능
     async function exportData() {
         const data = {
@@ -2648,6 +2296,6 @@
     }
 
 </script>
-<script src="ledger.js?v=1"></script>
+<script src="ledger.js?v=2"></script>
 </body>
 </html>

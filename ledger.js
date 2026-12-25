@@ -4,7 +4,6 @@ const dayKey = date => getMonthKey(date) + '-' + String(date.getDate()).padStart
 const parseDay = key => new Date(key + 'T12:00:00');
 const desktop = matchMedia('(min-width: 992px)');
 const drawer = bootstrap.Offcanvas.getOrCreateInstance(byId('composer'));
-const quickText = byId('quickText');
 const dateInput = byId('date');
 const search = byId('searchEntries');
 let page = 'ledger';
@@ -83,6 +82,7 @@ function loadBook(book, tab) {
     updateTitleUI();
     renderCategoryOptions();
     resetEditor();
+    byId('manualAssetAmount').value = '';
     clearSearch();
     updateSync();
 }
@@ -108,6 +108,7 @@ async function startBook(code) {
         byId('memberCode').value = '';
         showMonth(initial);
         if (requested) openCategoryModal(requested);
+        else if (new URLSearchParams(location.search).get('view') === 'assets') selectPage('assets');
     } catch (error) {
         byId('workspace').hidden = true;
         byId('welcome').hidden = false;
@@ -128,7 +129,7 @@ byId('loginForm').onsubmit = event => {
 
 async function switchBookTab(tab) {
     if (busy || tab === currentBookTab) return;
-    if ((quickText.value || byId('amount').value || byId('desc').value || settingsFailed) &&
+    if ((byId('manualAssetAmount').value || byId('amount').value || byId('desc').value || settingsFailed) &&
         !confirm('저장하지 않은 변경사항을 닫고 전환할까요?')) return;
     busy = true;
     byId('workspace').inert = true;
@@ -155,12 +156,12 @@ function showMonth(key) {
         byId('viewMonth').value = getMonthKey(currentDate);
         return;
     }
-    if (editingId !== null) cancelEdit();
+    if (editingId !== null) resetEditor();
     currentDate = parseDay(key + '-01');
     const today = new Date();
     const last = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0);
     dateInput.value = dayKey(key === getMonthKey(today) ? today : last);
-    byId('saveAssetMonth').value = key;
+    if (!byId('manualAssetAmount').value) byId('saveAssetMonth').value = key;
     clearSearch();
     renderAll();
 }
@@ -178,6 +179,9 @@ function selectPage(name) {
     byId('ledgerPage').hidden = name === 'analysis' || name === 'assets';
     byId('analysisPage').hidden = name !== 'analysis';
     byId('assetsPage').hidden = name !== 'assets';
+    byId('monthlyOverview').hidden = name === 'assets';
+    byId('savingsSettings').hidden = name === 'assets';
+    byId('refreshPrices').hidden = name !== 'assets';
     byId('calendarPanel').hidden = name !== 'calendar';
     if (name !== 'calendar') selectedDate = null;
     renderAll();
@@ -202,6 +206,7 @@ function renderAll() {
     byId('invested').textContent = won(entries.filter(t => transactionRole(t) === 'asset' && t.type === 'expense')
         .reduce((sum, t) => sum + Number(t.amount), 0));
     updateSummary(entries);
+    if (page === 'assets') renderAssets();
     updateGoalUI();
     if (page === 'analysis') {
         updateMonthlySummary();
@@ -212,8 +217,6 @@ function renderAll() {
     if (page === 'ledger' || page === 'calendar') {
         renderList();
         renderDayReview();
-        renderRecent();
-        renderQuick();
     }
 }
 
@@ -380,113 +383,12 @@ document.querySelectorAll('[data-filter]').forEach(button => {
     button.onclick = () => { typeFilter = button.dataset.filter; renderList(); };
 });
 
-// 빠른 입력은 내 가계부의 같은 메모를 우선 사용한다. 추천 결과는 저장 전에 바꿀 수 있다.
-const suggestions = [
-    [/식사|커피|카페|아침|점심|저녁|편의점|배달|맥도날드|스타벅스/, '식비'],
-    [/택시|교통|주유|버스|지하철/, '교통'],
-    [/병원|약국/, '의료비'],
-    [/영화|공연|전시/, '문화생활비'],
-    [/급여|월급/, '월급']
-];
-let overrides = new Map();
-let quickMode = true;
 let retryBatch;
-
-function recommend(desc, type) {
-    const match = transactions.find(tx => tx.type === type && tx.desc?.trim() === desc && categories.includes(tx.category));
-    if (match) return match.category;
-    const category = suggestions.find(([pattern]) => pattern.test(desc))?.[1];
-    if (categories.includes(category)) return category;
-    return categories.includes('기타') ? '기타' : '';
-}
 
 function parseAmount(text) {
     if (!/^(?:\d+|\d{1,3}(?:,\d{3})+)원?$/.test(text)) return 0;
     const amount = Number(text.replace(/[,원]/g, ''));
     return Number.isSafeInteger(amount) ? amount : 0;
-}
-
-function parseQuick() {
-    const entries = [];
-    let date = dateInput.value;
-    if (!date) return { error: '날짜를 선택해 주세요.' };
-    const lines = quickText.value.trim().split('\n');
-    for (const [i, raw] of lines.entries()) {
-        let line = raw.trim();
-        if (!line) continue;
-        if (/^\d{1,2}$/.test(line)) {
-            date = date.slice(0, 8) + line.padStart(2, '0');
-            if (dayKey(parseDay(date)) !== date) return { error: `${i + 1}번째 줄의 날짜를 확인해 주세요.` };
-            continue;
-        }
-        const type = line.startsWith('+') ? 'income' : 'expense';
-        line = line.replace(/^[+-]\s*/, '');
-        const words = line.split(/\s+/);
-        const amount = parseAmount(words.at(-1)) ? parseAmount(words.pop()) : parseAmount(words.shift());
-        const desc = words.join(' ');
-        if (!desc || !amount) return { error: `${i + 1}번째 줄에 내용과 금액을 입력해 주세요. 예) 점심 9500` };
-        const key = `${i}:${type}:${desc}`;
-        const choice = overrides.get(key);
-        const category = choice === undefined ? recommend(desc, type) : categories.includes(choice) ? choice : '';
-        entries.push({ date, amount, desc, category, type, key });
-        if (entries.length > 100) return { error: '한 번에 최대 100건까지 입력할 수 있어요.' };
-    }
-    return { entries, date };
-}
-
-function renderQuick() {
-    const host = byId('quickPreview');
-    host.replaceChildren();
-    const { entries, date, error } = parseQuick();
-    const label = byId('quickSave').firstElementChild;
-    label.textContent = '저장하고 계속 입력';
-    if (error || !quickText.value.trim()) return;
-    if (!entries.length) {
-        label.textContent = Number(date.slice(-2)) + '일로 이동';
-        return;
-    }
-    if (entries.length > 1) label.textContent = entries.length + '건 함께 저장';
-    const nextOverrides = new Map();
-    for (const entry of entries) {
-        const row = document.createElement('div');
-        const text = document.createElement('span');
-        text.textContent = Number(entry.date.slice(-2)) + '일 · ' + entry.desc;
-        const total = document.createElement('b');
-        total.textContent = (entry.type === 'income' ? '+' : '−') + won(entry.amount);
-        text.append(total);
-        const picker = document.createElement('select');
-        picker.className = 'form-select';
-        picker.setAttribute('aria-label', entry.desc + ' 분류');
-        picker.add(new Option('분류 선택', ''));
-        for (const name of categories) picker.add(new Option(name, name));
-        picker.value = entry.category;
-        if (overrides.has(entry.key)) nextOverrides.set(entry.key, entry.category);
-        picker.onchange = () => overrides.set(entry.key, picker.value);
-        row.append(text, picker);
-        host.append(row);
-    }
-    overrides = nextOverrides;
-}
-
-function renderRecent() {
-    const host = byId('recentChoices');
-    host.replaceChildren();
-    const used = new Set();
-    for (const tx of transactions) {
-        const desc = tx.desc?.trim();
-        if (!desc || tx.type !== 'expense' || desc.length > 10 || /^[+\-\d]/.test(desc) || used.has(desc) || desc.startsWith('[고정]')) continue;
-        used.add(desc);
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.textContent = desc;
-        button.onclick = () => {
-            quickText.value = (quickText.value.trim() ? quickText.value.trimEnd() + '\n' : '') + desc + ' ';
-            quickText.focus();
-            renderQuick();
-        };
-        host.append(button);
-        if (used.size === 3) break;
-    }
 }
 
 function renderDayReview() {
@@ -510,36 +412,20 @@ function renderDayReview() {
     }
 }
 
-function setMode(quick) {
-    quickMode = quick;
-    byId('quickForm').hidden = !quick;
-    byId('accountForm').hidden = quick;
-    byId('entryStatus').textContent = '';
-    document.querySelectorAll('[data-mode]').forEach(button => {
-        const active = (button.dataset.mode === 'quick') === quick;
-        button.classList.toggle('active', active);
-        button.setAttribute('aria-pressed', active);
-    });
-}
-
 function resetEditor() {
     editingId = null;
-    overrides.clear();
     retryBatch = null;
-    quickText.value = '';
     byId('accountForm').reset();
     byId('excludeBudgetArea').hidden = false;
-    byId('entryModes').hidden = false;
     byId('editorTitle').textContent = '내역 입력';
     byId('saveBtn').textContent = '저장하고 계속 입력';
     byId('cancelEditBtn').hidden = true;
     renderCategoryOptions();
-    setMode(true);
-    renderQuick();
+    entryError('');
 }
 
 function focusEntry() {
-    const input = quickMode ? quickText : byId('amount');
+    const input = byId('amount');
     if (desktop.matches || byId('composer').classList.contains('show')) {
         input.focus();
     } else {
@@ -550,10 +436,9 @@ function focusEntry() {
 
 function editTransaction(tx, copy = false) {
     if (busy || currentBookTab !== 'mine') return;
-    if ((byId('amount').value || byId('desc').value) && !confirm('입력 중인 상세 내역을 바꿀까요?')) return;
-    setMode(false);
+    if ((byId('amount').value || byId('desc').value) && !confirm('입력 중인 내역을 바꿀까요?')) return;
+    entryError('');
     editingId = copy ? null : tx.id;
-    byId('entryModes').hidden = true;
     byId('editorTitle').textContent = copy ? '내역 복사' : '내역 수정';
     byId('saveBtn').textContent = copy ? '새 내역으로 저장' : '수정 완료';
     byId('cancelEditBtn').hidden = false;
@@ -571,19 +456,12 @@ function editTransaction(tx, copy = false) {
     focusEntry();
 }
 
-function cancelEdit() {
-    const draft = quickText.value;
-    resetEditor();
-    quickText.value = draft;
-    renderQuick();
-}
-
 function setEntryDay(date) {
     if (!date) return;
     dateInput.value = date;
     if (!editingId && !date.startsWith(getMonthKey(currentDate))) {
         currentDate = parseDay(date);
-        byId('saveAssetMonth').value = getMonthKey(currentDate);
+        if (!byId('manualAssetAmount').value) byId('saveAssetMonth').value = getMonthKey(currentDate);
         clearSearch();
     }
     if (selectedDate && !editingId) selectedDate = date;
@@ -698,24 +576,6 @@ async function applyFixedExpensesToCurrentMonth() {
     renderAll();
 }
 
-byId('quickForm').onsubmit = async event => {
-    event.preventDefault();
-    if (busy) return;
-    const { entries, error, date } = parseQuick();
-    if (error) return entryError(error);
-    if (entries.some(row => !row.category)) return entryError('각 내역의 분류를 선택해 주세요.');
-    if (entries.length) {
-        const payload = entries.map(({ key, ...entry }) => entry);
-        if (!await saveEntries(payload)) return;
-        clearSearch();
-    }
-    quickText.value = '';
-    overrides.clear();
-    entryError('');
-    setEntryDay(date);
-    quickText.focus();
-};
-
 byId('accountForm').onsubmit = async event => {
     event.preventDefault();
     if (busy) return;
@@ -725,8 +585,8 @@ byId('accountForm').onsubmit = async event => {
     const tx = { type, amount, date: dateInput.value, category: byId('category').value, desc: byId('desc').value.trim(),
         excludeFromBudget: type === 'expense' && byId('excludeFromBudget').checked };
     if (!await saveEntries([tx], editingId)) return;
-    const wasEditing = byId('entryModes').hidden;
-    if (wasEditing) cancelEdit();
+    const wasEditing = !byId('cancelEditBtn').hidden;
+    if (wasEditing) resetEditor();
     else {
         byId('amount').value = '';
         byId('desc').value = '';
@@ -751,23 +611,203 @@ byId('mobileEntry').onclick = () => {
 byId('prevDay').onclick = () => stepDay(-1);
 byId('nextDay').onclick = () => stepDay(1);
 dateInput.onchange = () => setEntryDay(dateInput.value);
-document.querySelectorAll('[data-mode]').forEach(button => button.onclick = () => {
-    setMode(button.dataset.mode === 'quick');
-    focusEntry();
-});
-quickText.oninput = () => { entryError(''); renderQuick(); };
-quickText.onkeydown = event => {
-    if (event.key === 'Enter' && !event.shiftKey && !event.isComposing && !event.repeat && desktop.matches) {
-        event.preventDefault();
-        byId('quickForm').requestSubmit();
-    }
-};
 window.addEventListener('beforeunload', event => {
     if (busy || settingsPending) {
         event.preventDefault();
         event.returnValue = '';
     }
 });
+
+// 현재 계좌와 월별로 기록한 잔액은 별도로 집계한다.
+const signedWon = amount => (amount > 0 ? '+' : '') + won(amount);
+const assetBalance = account => Math.trunc(Number(account.balance) || 0);
+const principalOf = account => account.type === 'stock' && account.detailType === 'asset' &&
+    account.quantity > 0 && account.avgPrice > 0 ? Math.round(account.quantity * account.avgPrice) : 0;
+const balanceOf = list => list.reduce((sum, account) => sum + assetBalance(account), 0);
+const profitText = (profit, principal) =>
+    `${signedWon(profit)} (${profit > 0 ? '+' : ''}${(100 * profit / principal).toFixed(2)}%)`;
+
+function renderHoldings(type, list, total) {
+    byId(type + 'AccountCount').textContent = list.length + '개';
+    const rows = byId(type + 'Rows');
+    rows.replaceChildren();
+    rows.classList.toggle('split', type === 'stock' && list.length >= 8);
+    if (!list.length) rows.textContent = '등록된 계좌가 없어요.';
+    for (const account of list.sort((a, b) => assetBalance(b) - assetBalance(a))) {
+        const row = document.createElement('div');
+        row.className = 'holding';
+        const amount = assetBalance(account);
+        const principal = principalOf(account);
+        const desc = account.detailType === 'deposit' ? '예수금' :
+            account.quantity > 0 ? Number(account.quantity).toLocaleString('ko-KR', { maximumFractionDigits: 8 }) + '주' : '';
+        const profit = amount - principal;
+        row.innerHTML = `<span>${escapeText(account.name)}<small>${desc}</small></span>
+            <span><b>${won(amount)}</b><small class="${principal ? profit < 0 ? 'expense-text' : 'income-text' : ''}">${
+                principal ? profitText(profit, principal) : total > 0 ? '총자산의 ' + (100 * amount / total).toFixed(1) + '%' : ''
+            }</small></span>`;
+        rows.append(row);
+    }
+}
+
+function renderAssets() {
+    const stocks = accounts.filter(a => a.type === 'stock');
+    const deposits = accounts.filter(a => a.type === 'savings');
+    const stock = balanceOf(stocks);
+    const savings = balanceOf(deposits);
+    const total = stock + savings;
+    byId('totalAsset').textContent = won(total);
+    const share = total > 0 && stock >= 0 && savings >= 0 ? Math.round(stock * 1000 / total) / 10 : null;
+    byId('assetMix').hidden = share === null;
+    byId('assetMix').firstElementChild.style.width = (share ?? 0) + '%';
+    byId('stockShare').textContent = share === null ? '—' : share.toFixed(1) + '%';
+    byId('savingsShare').textContent = share === null ? '—' : (100 - share).toFixed(1) + '%';
+    byId('stockAssetDisplay').textContent = won(stock);
+    byId('savingsAssetDisplay').textContent = won(savings);
+    const invested = stocks.filter(principalOf);
+    const principal = invested.reduce((sum, account) => sum + principalOf(account), 0);
+    byId('investReturnInfo').hidden = !principal;
+    if (principal) {
+        const profit = balanceOf(invested) - principal;
+        byId('investPrincipal').textContent = won(principal);
+        byId('investProfit').textContent = profitText(profit, principal);
+        byId('investProfit').className = profit < 0 ? 'expense-text' : 'income-text';
+    }
+    byId('holdings').classList.toggle('wide-stocks', stocks.length >= 8);
+    renderHoldings('stock', stocks, total);
+    renderHoldings('savings', deposits, total);
+    updateAnnualSavingsGoalUI(total);
+    renderAssetHistory();
+}
+
+let assetChart;
+function renderAssetHistory() {
+    const months = Array.from({ length: 12 }, (_, i) =>
+        getMonthKey(new Date(currentDate.getFullYear(), currentDate.getMonth() - 11 + i, 1)));
+    const records = Object.keys(monthlyAssetsData).filter(key => /^\d{4}-(0[1-9]|1[0-2])$/.test(key)).sort();
+    const values = months.map(key => monthlyAssetsData[key] ?? null);
+    const last = months.findLastIndex(key => monthlyAssetsData[key] != null);
+    const shortMonth = key => key.replace('-', '.');
+    byId('assetPeriod').textContent = shortMonth(months[0]) + ' – ' + shortMonth(months.at(-1));
+    const change = byId('assetChange');
+    change.replaceChildren();
+    const canvas = byId('assetTrendChart');
+    assetChart?.destroy();
+    assetChart = null;
+    byId('noRecords').hidden = last !== -1;
+    byId('noRecords').textContent = records.length ? '이 기간에는 기록된 총자산이 없어요.' :
+        '아래에서 월별 총자산을 기록하면 여기에 변화가 표시돼요.';
+    canvas.hidden = last === -1;
+    if (last !== -1) {
+        const key = months[last];
+        const prev = records[records.indexOf(key) - 1];
+        change.textContent = shortMonth(key) + ' · ' + won(values[last]);
+        if (prev) {
+            const diff = values[last] - monthlyAssetsData[prev];
+            const badge = document.createElement('span');
+            badge.className = diff < 0 ? 'expense-text' : 'income-text';
+            badge.textContent = shortMonth(prev) + ' 대비 ' + signedWon(diff);
+            change.append(badge);
+        }
+        assetChart = new Chart(canvas, {
+            type: 'line',
+            data: {
+                labels: months.map(key => Number(key.slice(-2)) + '월'),
+                datasets: [{ data: values, borderColor: '#087859', backgroundColor: '#0a956614',
+                    borderWidth: 2.5, pointRadius: 3.5, pointBackgroundColor: '#087859', pointBorderColor: '#fff',
+                    pointBorderWidth: 1.5, fill: true, spanGaps: false, tension: 0.15 }]
+            },
+            options: {
+                animation: false, responsive: true, maintainAspectRatio: false,
+                interaction: { intersect: false, mode: 'index' },
+                plugins: { legend: { display: false }, tooltip: { callbacks: {
+                    title: items => shortMonth(months[items[0].dataIndex]),
+                    label: item => won(item.parsed.y)
+                } } },
+                scales: {
+                    x: { grid: { display: false }, ticks: { maxRotation: 0, maxTicksLimit: 12 } },
+                    y: { border: { display: false }, grace: '10%', grid: { color: '#e9eee9' },
+                        ticks: { maxTicksLimit: 5, callback: value => Math.abs(value) >= 10000 ?
+                            (value / 10000).toLocaleString('ko-KR') + '만' : value.toLocaleString('ko-KR') } }
+                }
+            }
+        });
+    }
+    const cash = new Map();
+    for (const tx of transactions) {
+        if (!isCashFlow(tx)) continue;
+        const key = tx.date.slice(0, 7);
+        if (!cash.has(key)) cash.set(key, { income: 0, expense: 0 });
+        cash.get(key)[tx.type] += Number(tx.amount);
+    }
+    const list = byId('monthlyAssetRecordList');
+    list.innerHTML = '<div class="record-line"><span>월</span><span>총자산</span><span>전월 대비</span><span>수입</span><span>지출</span></div>';
+    const keys = [...new Set([...records, ...cash.keys()])].sort().reverse();
+    for (const key of keys) {
+        const row = document.createElement('div');
+        row.className = 'record-line';
+        const amount = monthlyAssetsData[key];
+        const day = parseDay(key + '-01');
+        const prev = monthlyAssetsData[getMonthKey(new Date(day.getFullYear(), day.getMonth() - 1, 1))];
+        const diff = amount != null && prev != null ? amount - prev : null;
+        const flow = cash.get(key);
+        row.innerHTML = `<span>${escapeText(shortMonth(key))}</span><b>${amount == null ? '—' : won(amount)}</b>
+            <span class="${diff == null ? '' : diff < 0 ? 'expense-text' : 'income-text'}">${diff == null ? '—' : signedWon(diff)}</span>
+            <span>${flow ? won(flow.income) : '—'}</span><span>${flow ? won(flow.expense) : '—'}</span>`;
+        if (amount != null && currentBookTab === 'mine') {
+            const remove = document.createElement('button');
+            remove.className = 'link-action';
+            remove.textContent = '삭제';
+            remove.setAttribute('aria-label', key + ' 자산 기록 삭제');
+            remove.onclick = () => saveAssetRecord(key, null);
+            row.append(remove);
+        }
+        list.append(row);
+    }
+}
+
+async function saveAssetRecord(key, amount) {
+    if (busy || currentBookTab !== 'mine') return;
+    const next = { ...monthlyAssetsData };
+    if (amount === null) {
+        if (!confirm(`${key} 자산 기록 ${won(next[key])}을 삭제할까요?`)) return;
+        delete next[key];
+    } else {
+        if (next[key] != null && !confirm(`${key} 자산 기록을 ${won(next[key])}에서 ${won(amount)}으로 바꿀까요?`)) return;
+        next[key] = amount;
+    }
+    busy = true;
+    byId('workspace').inert = true;
+    try {
+        await queueSettings({ ...getSettingsSnapshot(), monthlyAssetsData: next });
+        monthlyAssetsData = next;
+        localStorage.setItem('couple_monthly_assets', JSON.stringify(next));
+        if (amount !== null) byId('manualAssetAmount').value = '';
+        renderAssets();
+        notify(key + (amount === null ? ' 기록을 삭제했어요.' : ' 총자산을 기록했어요.'));
+    } catch (error) {
+        notify('기록 실패 · ' + error.message);
+    } finally {
+        byId('workspace').inert = false;
+        busy = false;
+        updateSync();
+    }
+}
+
+byId('jumpToRecords').onclick = () => {
+    byId('records').focus({ preventScroll: true });
+    byId('records').scrollIntoView({ block: 'start' });
+};
+byId('useBalance').onclick = () => {
+    byId('manualAssetAmount').value = balanceOf(accounts.filter(a => ['stock','savings'].includes(a.type))).toLocaleString('ko-KR');
+};
+byId('manualAssetAmount').oninput = byId('amount').oninput;
+byId('recordAsset').onsubmit = event => {
+    event.preventDefault();
+    const raw = byId('manualAssetAmount').value.trim();
+    const amount = parseAmount(raw);
+    if (!amount && raw !== '0') return notify('기록할 총자산을 원 단위로 입력해 주세요.');
+    saveAssetRecord(byId('saveAssetMonth').value, amount);
+};
 
 const savedCode = localStorage.getItem('couple_member_code');
 if (savedCode) startBook(savedCode);
