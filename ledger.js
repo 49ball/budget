@@ -204,7 +204,6 @@ function renderAll() {
     byId('rateDial').style.setProperty('--rate', Math.max(0, Math.min(100, summary.rate || 0)) + '%');
     byId('netIncome').textContent = won(summary.totalIncome);
     byId('netSpent').textContent = won(summary.totalConsumption);
-    byId('surplus').textContent = won(summary.surplus);
     updateSummary(entries);
     if (page === 'assets') renderAssets();
     updateGoalUI();

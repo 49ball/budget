@@ -435,7 +435,7 @@
             </button>
             <div class="metric"><small><i class="bi bi-arrow-down-left"></i>소득</small><strong id="netIncome"></strong></div>
             <div class="metric"><small><i class="bi bi-arrow-up-right"></i>소비</small><strong id="netSpent"></strong></div>
-            <div class="metric"><small><i class="bi bi-wallet2"></i>소득 − 소비</small><strong id="surplus"></strong></div>
+            <div class="metric"><small><i class="bi bi-wallet2"></i>총지출</small><strong id="totalExpense"></strong></div>
             <div id="overspent" role="status" hidden></div>
         </section>
         <div id="ledgerPage" class="book-layout">
@@ -1797,7 +1797,8 @@
             .reduce((acc, cur) => acc + (parseInt(cur.amount) || 0), 0);
 
         document.getElementById('monthIncome').innerText = monthIncome.toLocaleString() + "원";
-        document.getElementById('monthExpense').innerText = monthExpense.toLocaleString() + "원";
+        document.getElementById('monthExpense').textContent = won(monthExpense);
+        document.getElementById('totalExpense').textContent = won(monthExpense);
         const excess = monthExpense - monthIncome;
         const notice = document.getElementById('overspent');
         notice.hidden = excess <= 0;
@@ -2262,6 +2263,6 @@
     }
 
 </script>
-<script src="ledger.js?v=4"></script>
+<script src="ledger.js?v=5"></script>
 </body>
 </html>
