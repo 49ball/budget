@@ -15,7 +15,7 @@ export async function memberExistsInCouple(db, memberId, coupleId) {
 
 export async function getTransactions(db, memberId) {
     const { results } = await db.prepare(
-        'SELECT id, date, type, category, amount, memo, exclude_from_budget FROM transactions WHERE member_id = ? ORDER BY date DESC, id DESC'
+        'SELECT id, date, type, category, amount, memo, exclude_from_budget, is_savings FROM transactions WHERE member_id = ? ORDER BY date DESC, id DESC'
     ).bind(memberId).all();
 
     return results.map(row => ({
@@ -25,17 +25,18 @@ export async function getTransactions(db, memberId) {
         category: row.category,
         amount: row.amount,
         desc: row.memo,
-        excludeFromBudget: !!row.exclude_from_budget
+        excludeFromBudget: !!row.exclude_from_budget,
+        isSavings: !!row.is_savings
     }));
 }
 
 function transactionInsert(db, memberId, tx, now) {
     return db.prepare(
-        `INSERT INTO transactions (id, member_id, date, type, category, amount, memo, exclude_from_budget, created_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+        `INSERT INTO transactions (id, member_id, date, type, category, amount, memo, exclude_from_budget, created_at, is_savings)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     ).bind(
         String(tx.id), memberId, tx.date, tx.type, tx.category, tx.amount,
-        tx.desc || '', tx.excludeFromBudget ? 1 : 0, now
+        tx.desc || '', tx.excludeFromBudget ? 1 : 0, now, tx.isSavings === true ? 1 : 0
     );
 }
 
@@ -50,9 +51,18 @@ export async function insertTransactions(db, memberId, entries) {
 
 export async function updateTransaction(db, memberId, id, tx) {
     const result = await db.prepare(
-        `UPDATE transactions SET date = ?, type = ?, category = ?, amount = ?, memo = ?, exclude_from_budget = ?
+        `UPDATE transactions SET date = ?, type = ?, category = ?, amount = ?, memo = ?, exclude_from_budget = ?,
+         is_savings = COALESCE(?, is_savings)
          WHERE id = ? AND member_id = ?`
-    ).bind(tx.date, tx.type, tx.category, tx.amount, tx.desc || '', tx.excludeFromBudget ? 1 : 0, id, memberId).run();
+    ).bind(tx.date, tx.type, tx.category, tx.amount, tx.desc || '', tx.excludeFromBudget ? 1 : 0,
+        tx.isSavings === undefined ? null : Number(tx.isSavings), id, memberId).run();
+    return result.meta.changes > 0;
+}
+
+export async function updateTransactionSavings(db, memberId, id, isSavings) {
+    const result = await db.prepare(
+        'UPDATE transactions SET is_savings = ? WHERE id = ? AND member_id = ?'
+    ).bind(Number(isSavings), id, memberId).run();
     return result.meta.changes > 0;
 }
 

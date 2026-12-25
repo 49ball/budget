@@ -95,6 +95,11 @@ async function pushEdit(transaction) {
     return apiRequest(`/api/books/${memberId}/transactions/${transaction.id}`, { method: 'PUT', code, body: { transaction } });
 }
 
+async function pushSavingsFlag(id, isSavings) {
+    const { memberId, code } = await ensureLoggedIn();
+    return apiRequest(`/api/books/${memberId}/transactions/${id}/savings`, { method: 'PUT', code, body: { isSavings } });
+}
+
 async function pushDeleteTransaction(transactionId) {
     const session = await ensureLoggedIn();
     return apiDeleteTransaction(session.memberId, session.code, transactionId);

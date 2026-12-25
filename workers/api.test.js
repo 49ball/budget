@@ -112,6 +112,35 @@ describe('연속 입력과 수정', () => {
     const post = transactions => handleApiRequest(req(path, { method: 'POST', code: 'JT-CODE', body: { transactions } }), env);
     const get = async () => (await (await handleApiRequest(req(path.replace('/transactions', ''), { code: 'JT-CODE' }), env)).json()).transactions;
 
+    it('저축 체크는 같은 카테고리 내에서도 선택한 한 건에만 반영된다', async () => {
+        await post([tx, { ...tx, id: 2, isSavings: true, excludeFromBudget: true }]);
+        const toggle = (id, isSavings, code = 'JT-CODE') => handleApiRequest(req(path + '/' + id + '/savings', {
+            method: 'PUT', code, body: { isSavings, amount: 1 }
+        }), env);
+        expect((await toggle(1, true, 'MJ-CODE')).status).toBe(403);
+        expect((await toggle(1, 'false')).status).toBe(400);
+        expect((await toggle(3, true)).status).toBe(404);
+        expect((await get()).map(t => t.isSavings)).toEqual([true, false]);
+        expect((await toggle(1, true)).status).toBe(200);
+        expect((await toggle(2, false)).status).toBe(200);
+        expect(await get()).toMatchObject([
+            { id: 2, isSavings: false, excludeFromBudget: true, amount: 5000 },
+            { ...tx, isSavings: true, excludeFromBudget: false }
+        ]);
+    });
+
+    it('구버전의 수정은 기존 체크를 유지하며 입력 및 수정은 불리언만 받는다', async () => {
+        expect((await post([{ ...tx, isSavings: 'true' }])).status).toBe(400);
+        await post([{ ...tx, isSavings: true }]);
+        const edit = transaction => handleApiRequest(req(path + '/1', {
+            method: 'PUT', code: 'JT-CODE', body: { transaction }
+        }), env);
+        expect((await edit({ ...tx, amount: 6500 })).status).toBe(200);
+        expect((await get())[0]).toMatchObject({ amount: 6500, isSavings: true });
+        expect((await edit({ ...tx, isSavings: false })).status).toBe(200);
+        expect((await get())[0].isSavings).toBe(false);
+    });
+
     it('잘못된 날짜나 중복 ID가 있으면 묶음 전체를 취소한다', async () => {
         expect((await post([tx, { ...tx, id: 2, date: '2026-02-30' }])).status).toBe(400);
         expect((await post([tx, tx])).status).toBe(409);

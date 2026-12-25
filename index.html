@@ -360,7 +360,7 @@
             .account-actions   { justify-content: flex-start; min-width: 0; width: 100%; }
         }
     </style>
-    <link rel="stylesheet" href="ledger.css?v=2">
+    <link rel="stylesheet" href="ledger.css?v=3">
 </head>
 <body>
 <section class="welcome" id="welcome">
@@ -430,12 +430,12 @@
         </div>
         <section class="overview" id="monthlyOverview" aria-label="월별 요약">
             <button class="savings-face" id="monthlyReportTeaserBox" onclick="openMonthlyReport()">
-                <span><small>저축액 <i class="bi bi-chevron-right"></i></small><strong id="netSaved"></strong></span>
+                <span><small>저축액 <span id="savingsCount"></span> <i class="bi bi-chevron-right"></i></small><strong id="netSaved"></strong></span>
                 <span id="rateDial"><span>저축률<b id="netRate"></b></span></span>
             </button>
             <div class="metric"><small><i class="bi bi-arrow-down-left"></i>소득</small><strong id="netIncome"></strong></div>
             <div class="metric"><small><i class="bi bi-arrow-up-right"></i>소비</small><strong id="netSpent"></strong></div>
-            <div class="metric"><small><i class="bi bi-bank"></i>저축·투자 납입</small><strong id="invested"></strong></div>
+            <div class="metric"><small><i class="bi bi-wallet2"></i>소득 − 소비</small><strong id="surplus"></strong></div>
         </section>
         <div id="ledgerPage" class="book-layout">
             <div class="book-main">
@@ -453,11 +453,13 @@
                             <button data-filter="all" class="active">전체</button>
                             <button data-filter="expense">지출</button>
                             <button data-filter="income">수입</button>
+                            <button data-filter="savings">저축</button>
                             <button data-filter="asset">자산 이동</button>
                         </div>
                         <select id="sortEntries" aria-label="내역 정렬"><option value="new">최신순</option><option value="old">오래된순</option><option value="high">금액순</option></select>
                     </div>
                     <button id="dayFilter" class="small-action" hidden></button>
+                    <span class="visually-hidden" role="status" id="savingsFeedback"></span>
                     <div id="transactionList"></div>
                 </section>
             </div>
@@ -481,6 +483,10 @@
                             </div>
                             <input class="form-control" type="text" inputmode="numeric" id="amount" placeholder="금액 (원)" aria-label="금액" required>
                             <input class="form-control" id="desc" placeholder="내용" aria-label="내용">
+                            <label class="saving-check saving-field">
+                                <input type="checkbox" id="isSavings">
+                                <span>저축으로 계산<small>체크하면 이 금액이 해당 월의 저축액에 더해져요.</small></span>
+                            </label>
                             <label id="excludeBudgetArea"><input type="checkbox" id="excludeFromBudget"> 월수입 배분 잔액에서 제외</label>
                             <button class="primary-action" id="saveBtn">저장하고 계속 입력</button>
                             <button type="button" class="btn btn-secondary w-100" id="cancelEditBtn" hidden onclick="resetEditor()">수정 취소</button>
@@ -588,15 +594,15 @@
                     <div class="small text-muted" id="previewFormula"></div>
                 </div>
                 <p class="small mb-2" id="categoryScope"></p>
-                <strong class="d-block mb-1">카테고리별로 돈의 성격을 선택하세요</strong>
+                <p class="small mb-2"><b>저축액은 내역에서 ‘저축’을 체크한 금액의 합계예요.</b> 저축률은 이 합계를 소득으로 나눠 계산해요. 여기서는 소득과 소비의 분류를 정해요.</p>
                 <details class="small mb-3">
                     <summary>돈의 성격별 계산 방법</summary>
                     <div class="mt-2">
                         <b>자동</b>은 수입을 소득으로, 지출을 소비로 계산해요.
                         투자금액 지출은 자산 이동, 투자손익은 자산 가치 변동으로 처리해요.<br>
                         <b>소득</b>에서 지출은 반환금으로 빼고, <b>소비</b>에서 수입은 환불로 빼요.<br>
-                        <b>자산 이동</b>은 적금·투자 납입과 인출에 사용해요. 입출금에는 표시하고 저축률에서 제외해요.<br>
-                        <b>내부 이체</b>와 <b>자산 가치 변동</b>은 입출금 합계와 저축률에서 제외해요.
+                        <b>자산 이동</b>은 적금·투자 납입과 인출에 사용해요. 입출금에는 표시하고 소득과 소비에서 제외해요.<br>
+                        <b>내부 이체</b>와 <b>자산 가치 변동</b>은 입출금 합계와 소득·소비에서 제외해요.
                     </div>
                 </details>
                 <div class="input-group mb-3">
@@ -701,7 +707,8 @@
                 <h6 class="fw-bold text-success mb-2">투자 기록</h6>
                 <ul class="mb-3">
                     <li>투자 매수/매도는 자산 탭의 <strong>투자 계좌 관리</strong>에서 직접 수정해요.</li>
-                    <li>저축률 기준 설정에서 투자·적금을 <strong>자산 이동</strong>으로 설정하면 저축률 계산에서 빠져요. 월수입 배분 잔액 제외 여부는 거래마다 따로 선택해요.</li>
+                    <li>내역 입력에서 <strong>저축으로 계산</strong>을 체크하거나 거래 목록에서 <strong>저축</strong>을 체크하세요. 체크한 거래의 금액만 저축액에 더해져요. 같은 돈의 입출금은 한쪽만 체크하세요.</li>
+                    <li>투자·적금을 소비에서 빼려면 저축률 기준 설정에서 <strong>자산 이동</strong>을 선택하세요. 월수입 배분 잔액 제외 여부도 따로 선택할 수 있어요.</li>
                 </ul>
 
                 <h6 class="fw-bold text-danger mb-2">고정지출 관리</h6>
@@ -805,7 +812,7 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"></script>
 <!-- GitHub Pages가 max-age=600으로 내려주므로, sync.js를 고치면 v를 올려야
      index.html만 새 버전이고 sync.js는 캐시된 옛 버전인 상태를 막을 수 있다. -->
-<script src="sync.js?v=3"></script>
+<script src="sync.js?v=4"></script>
 <script>
     // 1. 데이터 관리 (LocalStorage 사용)
     let transactions = JSON.parse(localStorage.getItem('couple_account_book')) || [];
@@ -1348,7 +1355,7 @@
         document.getElementById('previewResult').textContent =
             `저축률 ${change}${percent(next.rate)} · 저축액 ${next.savings.toLocaleString()}원`;
         document.getElementById('previewFormula').textContent =
-            `소득 ${next.totalIncome.toLocaleString()}원 − 소비 ${next.totalConsumption.toLocaleString()}원`;
+            `저축 ${next.marked.length}건 · 소득 ${next.totalIncome.toLocaleString()}원 · 소비 ${next.totalConsumption.toLocaleString()}원`;
     }
 
     function renderCategoryOptions() {
@@ -1653,9 +1660,13 @@
         const sum = group => Object.values(group).reduce((total, value) => total + value, 0);
         const totalIncome = sum(income);
         const totalConsumption = sum(consumption);
-        const savings = totalIncome - totalConsumption;
+        const marked = entries.filter(tx => tx.isSavings === true);
+        const savings = marked.reduce((sum, tx) => sum + Number(tx.amount), 0);
+        const surplus = totalIncome - totalConsumption;
         const rate = totalIncome > 0 ? savings / totalIncome * 100 : null;
-        return { income, consumption, excluded, valuation, totalIncome, totalConsumption, savings, rate };
+        const invested = entries.filter(tx => tx.type === 'expense' && transactionRole(tx, roles) === 'asset')
+            .reduce((sum, tx) => sum + Number(tx.amount), 0);
+        return { income, consumption, excluded, valuation, totalIncome, totalConsumption, marked, savings, rate, surplus, invested };
     }
 
     function renderSavingsDetails(summary) {
@@ -1678,15 +1689,19 @@
             details.append(row);
         }
 
+        for (const tx of summary.marked) addRow(tx.date.slice(5).replace('-', '/') + ' · ' + (tx.desc || tx.category), tx.amount);
+        addRow('저축 체크 ' + summary.marked.length + '건 합계', summary.savings, true);
         addRow('소득', summary.totalIncome, true);
         for (const [name, amount] of Object.entries(summary.income)) addRow(name, amount);
         addRow('소비', summary.totalConsumption, true);
         for (const [name, amount] of Object.entries(summary.consumption)) addRow(name, amount);
-        addRow('저축액 (소득 − 소비)', summary.savings, true);
+        const ratio = summary.totalIncome > 0 ? ' · ' + (summary.surplus / summary.totalIncome * 100).toFixed(1) + '%' : '';
+        addRow('소득 − 소비' + ratio, summary.surplus, true);
+        addRow('저축·투자 납입 (자산 이동 지출)', summary.invested);
         if (summary.excluded.size) {
             const heading = document.createElement('div');
             heading.className = 'mt-3 text-muted fw-bold';
-            heading.textContent = '저축률 계산에서 제외';
+            heading.textContent = '소득·소비에서 제외';
             details.append(heading);
             for (const [name, amount] of summary.excluded) addRow(name, amount);
         }
@@ -2242,7 +2257,7 @@
 
     function exportToCSV() {
         const csvRows = [];
-        const headers = ['날짜', '타입', '카테고리', '내용', '금액'];
+        const headers = ['날짜', '타입', '카테고리', '내용', '금액', '저축으로 계산'];
         csvRows.push(headers.join(','));
 
         transactions.forEach(t => {
@@ -2251,7 +2266,8 @@
                 t.type === 'income' ? '수입' : '지출',
                 csvCell(t.category),
                 csvCell(t.desc),
-                t.amount
+                t.amount,
+                t.isSavings ? '예' : '아니요'
             ];
             csvRows.push(row.join(','));
         });
@@ -2296,6 +2312,6 @@
     }
 
 </script>
-<script src="ledger.js?v=2"></script>
+<script src="ledger.js?v=3"></script>
 </body>
 </html>

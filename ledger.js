@@ -198,13 +198,13 @@ function renderAll() {
     byId('currentMonthDisplay').textContent = `${currentDate.getFullYear()}년 ${currentDate.getMonth() + 1}월`;
     byId('viewMonth').value = key;
     const summary = summarizeSavings(entries);
+    byId('savingsCount').textContent = '· 체크 ' + summary.marked.length + '건';
     byId('netSaved').textContent = won(summary.savings);
     byId('netRate').textContent = summary.rate === null ? '—' : summary.rate.toFixed(1) + '%';
     byId('rateDial').style.setProperty('--rate', Math.max(0, Math.min(100, summary.rate || 0)) + '%');
     byId('netIncome').textContent = won(summary.totalIncome);
     byId('netSpent').textContent = won(summary.totalConsumption);
-    byId('invested').textContent = won(entries.filter(t => transactionRole(t) === 'asset' && t.type === 'expense')
-        .reduce((sum, t) => sum + Number(t.amount), 0));
+    byId('surplus').textContent = won(summary.surplus);
     updateSummary(entries);
     if (page === 'assets') renderAssets();
     updateGoalUI();
@@ -304,7 +304,9 @@ function renderList() {
     const month = getMonthKey(currentDate);
     const matches = transactions.filter(tx => {
         if (!tx.date.startsWith(month) || (selectedDate && selectedDate !== tx.date)) return false;
-        if (typeFilter === 'asset') {
+        if (typeFilter === 'savings') {
+            if (!tx.isSavings) return false;
+        } else if (typeFilter === 'asset') {
             if (transactionRole(tx) !== 'asset') return false;
         } else if (typeFilter !== 'all' && typeFilter !== tx.type) return false;
         return !term || [tx.desc, tx.category, tx.date, won(tx.amount), String(tx.amount)].some(v => v?.toLowerCase().includes(term));
@@ -351,6 +353,15 @@ function renderList() {
             <strong class="${tx.type === 'income' ? 'income-text' : ''}">${tx.type === 'income' ? '+' : '−'}${won(tx.amount)}</strong>`;
         row.append(main);
         if (editable) {
+            const saving = document.createElement('label');
+            saving.className = 'saving-check saving-row';
+            const check = document.createElement('input');
+            check.type = 'checkbox';
+            check.checked = tx.isSavings === true;
+            check.setAttribute('aria-label', tx.date + ' ' + label + ' ' + won(tx.amount) + ' 저축으로 계산');
+            check.onchange = () => toggleSavings(tx, check);
+            saving.append(check, '저축');
+            row.append(saving);
             const actions = document.createElement('div');
             actions.className = 'dropdown';
             actions.innerHTML = `<button class="icon-btn" data-bs-toggle="dropdown" aria-label="거래 관리"><i class="bi bi-three-dots"></i></button>
@@ -361,6 +372,11 @@ function renderList() {
             copy.onclick = () => editTransaction(tx, true);
             remove.onclick = () => removeEntry(tx);
             row.append(actions);
+        } else if (tx.isSavings) {
+            const badge = document.createElement('span');
+            badge.className = 'saving-check saving-badge';
+            badge.textContent = '저축';
+            row.append(badge);
         }
         list.append(row);
     }
@@ -447,6 +463,7 @@ function editTransaction(tx, copy = false) {
     byId('type').value = tx.type;
     byId('excludeBudgetArea').hidden = tx.type !== 'expense';
     byId('excludeFromBudget').checked = !!tx.excludeFromBudget;
+    byId('isSavings').checked = tx.isSavings === true;
     renderCategoryOptions();
     if (!categories.includes(tx.category)) byId('category').add(new Option(tx.category, tx.category));
     byId('category').value = tx.category;
@@ -533,6 +550,27 @@ async function saveEntries(entries, editId = null) {
     return saved;
 }
 
+async function toggleSavings(tx, check) {
+    const checked = check.checked;
+    const restoreFocus = document.activeElement === check;
+    const saved = await runWrite(async () => {
+        await pushSavingsFlag(tx.id, checked);
+        tx.isSavings = checked;
+        if (editingId === tx.id) byId('isSavings').checked = checked;
+    });
+    if (!saved) {
+        check.checked = tx.isSavings === true;
+        return;
+    }
+    const index = [...document.querySelectorAll('.saving-row input')].indexOf(check);
+    renderAll();
+    if (restoreFocus) {
+        const inputs = document.querySelectorAll('.saving-row input');
+        (inputs[index] || inputs[index - 1] || byId('searchEntries')).focus({ preventScroll: true });
+    }
+    byId('savingsFeedback').textContent = won(tx.amount) + (checked ? ' 저축에 포함했어요.' : ' 저축에서 뺐어요.');
+}
+
 async function removeEntry(tx) {
     if (tx.id === editingId) return notify('수정을 먼저 마치거나 취소해 주세요.');
     if (!confirm(`${tx.desc || tx.category} · ${won(tx.amount)} 내역을 삭제할까요?`)) return;
@@ -583,6 +621,7 @@ byId('accountForm').onsubmit = async event => {
     if (!amount || !dateInput.value) return entryError('날짜와 양수 금액을 확인해 주세요.');
     const type = byId('type').value;
     const tx = { type, amount, date: dateInput.value, category: byId('category').value, desc: byId('desc').value.trim(),
+        isSavings: byId('isSavings').checked,
         excludeFromBudget: type === 'expense' && byId('excludeFromBudget').checked };
     if (!await saveEntries([tx], editingId)) return;
     const wasEditing = !byId('cancelEditBtn').hidden;
@@ -591,6 +630,7 @@ byId('accountForm').onsubmit = async event => {
         byId('amount').value = '';
         byId('desc').value = '';
         byId('excludeFromBudget').checked = false;
+        byId('isSavings').checked = false;
     }
     clearSearch();
     setEntryDay(tx.date);

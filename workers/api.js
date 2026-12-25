@@ -28,6 +28,7 @@ function validEntry(tx) {
     return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === tx.date
         && ['expense', 'income'].includes(tx.type)
         && Number.isSafeInteger(tx.amount) && tx.amount > 0
+        && (tx.isSavings === undefined || typeof tx.isSavings === 'boolean')
         && typeof tx.category === 'string' && tx.category.trim().length > 0
         && (tx.desc == null || typeof tx.desc === 'string');
 }
@@ -103,6 +104,15 @@ export async function handleApiRequest(request, env) {
             }
             await db.insertTransaction(env.DB, targetMemberId, body.transaction);
             return json({ success: true }, 201);
+        }
+
+        if (parts.length === 6 && parts[3] === 'transactions' && parts[5] === 'savings' && request.method === 'PUT') {
+            const { body, error } = await parseJsonBody(request);
+            if (error) return error;
+            if (typeof body?.isSavings !== 'boolean') return json({ success: false, message: '저축 여부를 선택해 주세요.' }, 400);
+            const updated = await db.updateTransactionSavings(env.DB, member.id, parts[4], body.isSavings);
+            if (!updated) return json({ success: false, message: '거래를 찾지 못했어요. 새로고침해 주세요.' }, 404);
+            return json({ success: true });
         }
 
         if (parts.length === 5 && parts[3] === 'transactions' && request.method === 'PUT') {

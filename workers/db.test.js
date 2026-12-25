@@ -54,8 +54,8 @@ describe('transactions', () => {
 
         const rows = await db.getTransactions(env.DB, 'm-jt');
         expect(rows).toEqual([
-            { id: 1001, date: '2026-07-05', type: 'expense', category: '쇼핑', amount: 30000, desc: '옷', excludeFromBudget: true },
-            { id: 1000, date: '2026-07-01', type: 'expense', category: '식비', amount: 5000, desc: '커피', excludeFromBudget: false }
+            { id: 1001, date: '2026-07-05', type: 'expense', category: '쇼핑', amount: 30000, desc: '옷', excludeFromBudget: true, isSavings: false },
+            { id: 1000, date: '2026-07-01', type: 'expense', category: '식비', amount: 5000, desc: '커피', excludeFromBudget: false, isSavings: false }
         ]);
     });
 
@@ -142,7 +142,7 @@ describe('importBook', () => {
 
         const count = await db.importBook(env.DB, 'm-jt', {
             transactions: [
-                { id: 2, date: '2026-07-01', type: 'income', category: '월급', amount: 3000000, desc: '월급', excludeFromBudget: false }
+                { id: 2, date: '2026-07-01', type: 'income', category: '월급', amount: 3000000, desc: '월급', excludeFromBudget: false, isSavings: true }
             ],
             appTitle: '백업 제목',
             categoryRoles: { 월급: 'income' },
@@ -159,6 +159,7 @@ describe('importBook', () => {
         const rows = await db.getTransactions(env.DB, 'm-jt');
         expect(rows).toHaveLength(1);
         expect(rows[0].desc).toBe('월급');
+        expect(rows[0].isSavings).toBe(true);
         const settings = await db.getSettings(env.DB, 'm-jt');
         expect(settings.title).toBe('백업 제목');
         expect(settings.categoryRoles).toEqual({ 월급: 'income' });

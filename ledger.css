@@ -343,3 +343,25 @@ h2 small { font-size: 13px; color: var(--ink-sub); font-weight: 500; margin-left
     .record-line button { font-size: 12px; }
     #recordAsset { grid-template-columns: minmax(0,1fr); }
 }
+
+.saving-check { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line-strong); border-radius: 9px; color: var(--ink-sub); font-size: 13px; cursor: pointer; }
+.saving-check input { flex: none; width: 16px; height: 16px; accent-color: var(--income); cursor: pointer; }
+.saving-check:has(:checked), .saving-badge { background: var(--mint); border-color: #b7dacc; color: var(--stripe); }
+.saving-row, .saving-badge { margin: 0 6px; padding: 8px 10px; font-weight: 600; flex: none; }
+.saving-badge { cursor: default; }
+.saving-row:hover, .saving-field:hover { border-color: var(--income); }
+.saving-field { padding: 12px; gap: 10px; font-weight: 600; font-size: 14px; color: var(--ink); }
+.saving-field small { display: block; font-weight: 400; font-size: 12px; color: var(--ink-sub); margin-top: 3px; }
+#excludeBudgetArea { display: flex; align-items: center; gap: 8px; }
+#excludeFromBudget { width: 16px; height: 16px; }
+@media (max-width: 700px) {
+    .saving-row, .saving-badge { font-size: 12px; padding: 10px 6px; gap: 4px; margin: 0 0 0 8px; }
+    .type-filter button { padding-inline: 7px; }
+    .row-data .memo { min-width: 0; }
+}
+@media (max-width: 420px) {
+    .row-data .category-icon { display: none; }
+    .row-data { gap: 6px; }
+    .row-data strong { font-size: 13px; }
+    .type-filter button { padding-inline: 6px; }
+}
