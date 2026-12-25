@@ -344,23 +344,13 @@
         .amount-num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 
         /* ── Layout helpers ── */
-        .account-list-item { gap: 12px; }
-        .account-actions {
-            display: flex; flex-wrap: wrap;
-            justify-content: flex-end; gap: 6px; min-width: 260px;
-        }
-        .account-actions .btn { margin: 0 !important; white-space: nowrap; }
         .asset-ticker-row   { display: flex !important; flex-wrap: nowrap !important; gap: 8px; width: 100%; }
         .asset-ticker-field { flex: 1 1 0; min-width: 0; }
         .asset-ticker-button { flex: 0 0 120px; min-width: 120px; }
         .asset-ticker-button .btn { width: 100%; padding-left: 10px; padding-right: 10px; white-space: nowrap; }
 
-        @media (max-width: 576px) {
-            .account-list-item { align-items: flex-start !important; flex-direction: column; }
-            .account-actions   { justify-content: flex-start; min-width: 0; width: 100%; }
-        }
     </style>
-    <link rel="stylesheet" href="ledger.css?v=10">
+    <link rel="stylesheet" href="ledger.css?v=11">
 </head>
 <body>
 <section class="welcome" id="welcome">
@@ -680,18 +670,30 @@
                         <button class="btn btn-primary" id="saveAccount">계좌 추가</button>
                     </div>
                 </form>
-                <ul class="list-group" id="accountListGroup">
-                    <!-- 계좌 리스트 -->
-                </ul>
-                <div class="mt-2 text-muted small bg-light p-2 rounded">
-                    <strong>💡 시세 연동 팁:</strong><br>
+                <section class="account-register" aria-labelledby="registeredTitle">
+                    <div class="register-summary">
+                        <h3 id="registeredTitle">등록 계좌 <span id="registeredCount"></span></h3>
+                        <div>합계 <strong id="registeredBalance"></strong></div>
+                    </div>
+                    <div class="register-tools">
+                        <label class="search"><i class="bi bi-search"></i><input id="accountSearch" type="search" aria-label="계좌 검색" autocomplete="off"></label>
+                        <select id="accountOrder" aria-label="계좌 정렬">
+                            <option value="balance">금액 높은순</option>
+                            <option value="name">이름순</option>
+                            <option value="original">기존 순서</option>
+                        </select>
+                    </div>
+                    <ul id="accountListGroup"></ul>
+                </section>
+                <details id="priceTips" class="mt-3 text-muted small">
+                    <summary>시세 연동 방법</summary>
                     - <b>미국 주식:</b> AAPL, NVDA, MSFT 등 티커<br>
                     - <b>한국 주식:</b> 005930.KS, 035720.KS, 086520.KQ 등 (6자리 코드만 입력해도 됩니다)<br>
                     - <b>코인:</b> BTC-USD, ETH-USD 등 (업비트 원화 시세)<br>
                     - <b>KRX 금:</b> KRX-GOLD, 수량은 보유 g 기준으로 입력<br>
                     - <b>종목명 검색:</b> 애플, 삼성전자처럼 한글 이름으로 찾을 수 있습니다.<br>
                     - <b>원화 환산:</b> 해외 주식은 한국투자증권 고시 환율로 함께 환산됩니다.
-                </div>
+                </details>
             </div>
         </div>
     </div>
@@ -941,6 +943,10 @@
         currentAccountType = type;
         byId('accountManagerTitle').textContent = type === 'stock' ? '주식/투자 계좌 관리' : '예적금 계좌 관리';
         byId('accountTypeField').hidden = type !== 'stock';
+        byId('accountSearch').value = '';
+        byId('accountSearch').placeholder = type === 'stock' ? '계좌명 또는 티커 검색' : '계좌명 검색';
+        byId('priceTips').hidden = type !== 'stock';
+        byId('priceTips').open = false;
         fillAccountEditor();
         renderAccountList();
         accountManagerModal.show();
@@ -975,60 +981,80 @@
     document.getElementById('newAccountDetailType').onchange = updateTickerFields;
     document.getElementById('cancelAccount').onclick = () => fillAccountEditor();
 
+    document.getElementById('accountSearch').oninput = renderAccountList;
+    document.getElementById('accountOrder').onchange = renderAccountList;
+
     function renderAccountList() {
-        const list = document.getElementById('accountListGroup');
-        list.innerHTML = '';
-        const filtered = accounts.filter(a => a.type === currentAccountType);
-        
-        filtered.forEach(acc => {
-            // 시세 연동 버튼 (티커가 있을 경우)
-            let syncBtn = '';
-            if (acc.ticker) {
-                syncBtn = `<button class="btn btn-sm btn-outline-success me-1 owner-only" onclick="fetchAndApplyPrice(${Number(acc.id)})" title="현재 시세로 업데이트">시세 적용</button>`;
-            }
+        const list = byId('accountListGroup');
+        const query = byId('accountSearch').value.trim().toLowerCase();
+        const all = accounts.filter(a => a.type === currentAccountType);
+        const filtered = all.filter(a => [a.name, a.ticker].some(value => String(value || '').toLowerCase().includes(query)));
+        const order = byId('accountOrder').value;
+        if (order === 'balance') filtered.sort((a, b) => assetBalance(b) - assetBalance(a));
+        if (order === 'name') filtered.sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+        byId('registeredCount').textContent = all.length + '개';
+        byId('registeredBalance').textContent = won(balanceOf(all));
+        list.replaceChildren();
+        if (!filtered.length) {
+            const empty = document.createElement('li');
+            empty.className = 'register-empty';
+            empty.textContent = query ? '검색 결과가 없어요.' : '위에서 첫 계좌를 추가해 보세요.';
+            list.append(empty);
+        }
+        for (const account of filtered) list.append(accountListItem(account));
+    }
 
-            // 상세 타입 뱃지
-            let badge = '';
-            if (acc.detailType === 'deposit') badge = '<span class="badge bg-secondary ms-1">예수금</span>';
-            else if (acc.detailType === 'asset') badge = '<span class="badge bg-info text-dark ms-1">투자자산</span>';
-
-            // 평단가/수량 정보 표시
-            let detailInfo = '';
-            if (acc.quantity > 0) {
-                detailInfo = `<br><small class="text-success" style="font-size: 0.75em;">${Number(acc.quantity)}주 / 평단 ${parseInt(acc.avgPrice || 0).toLocaleString()}원</small>`;
-            }
-            const avgPrice = parseFloat(acc.avgPrice) || 0;
-            const quantity = parseFloat(acc.quantity) || 0;
-            const currentKrwPrice = parseFloat(acc.lastKrwPrice) || (quantity > 0 ? (parseInt(acc.balance) || 0) / quantity : 0);
-            if (avgPrice > 0 && quantity > 0 && currentKrwPrice > 0) {
-                const profitRate = ((currentKrwPrice - avgPrice) / avgPrice) * 100;
-                const profitAmount = Math.round((currentKrwPrice - avgPrice) * quantity);
-                const profitClass = profitRate >= 0 ? 'text-danger' : 'text-primary';
-                const profitSign = profitRate >= 0 ? '+' : '';
-                detailInfo += `<br><small class="${profitClass}" style="font-size: 0.75em;">평단 대비 ${profitSign}${profitRate.toFixed(2)}% (${profitSign}${profitAmount.toLocaleString()}원)</small>`;
-            }
-            if (acc.lastPrice && acc.lastPriceAt) {
-                const updatedAt = new Date(acc.lastPriceAt).toLocaleString('ko-KR');
-                detailInfo += `<br><small class="text-muted" style="font-size: 0.72em;">최근가 ${Math.round(acc.lastKrwPrice || acc.lastPrice).toLocaleString()}원 · ${updatedAt}</small>`;
-            }
-
-            list.innerHTML += `
-                <li class="list-group-item d-flex justify-content-between align-items-center account-list-item">
-                    <div>
-                        <strong>${escapeText(acc.name)}</strong>
-                        ${badge}
-                        ${acc.ticker ? `<span class="badge bg-light text-dark border ms-1">${escapeText(acc.ticker)}</span>` : ''}
-                        <br><small class="text-muted">${Number(acc.balance).toLocaleString()}원</small>
-                        ${detailInfo}
-                    </div>
-                    <div class="account-actions">
-                        ${syncBtn}
-                        <button class="btn btn-sm btn-outline-primary owner-only" onclick="fillAccountEditor(accounts[${accounts.indexOf(acc)}])">계좌 수정</button>
-                        <button class="btn btn-sm btn-outline-danger owner-only" onclick="deleteAccount(${Number(acc.id)})">삭제</button>
-                    </div>
-                </li>
-            `;
-        });
+    function accountListItem(acc) {
+        const row = document.createElement('li');
+        row.className = 'account-list-item';
+        const savings = acc.type === 'savings';
+        const deposit = acc.detailType === 'deposit';
+        const icon = savings ? 'bank mint' : deposit ? 'wallet2 blue' : 'graph-up-arrow purple';
+        const balance = assetBalance(acc);
+        const principal = principalOf(acc);
+        const profit = balance - principal;
+        const ticker = normalizeTicker(acc.ticker);
+        const info = [];
+        if (deposit) info.push('예수금');
+        else if (!savings) info.push(ticker || '투자 자산');
+        if (acc.quantity > 0) {
+            const unit = ticker === 'KRX-GOLD' ? 'g' : ticker.endsWith('-USD') ? '' : '주';
+            info.push(Number(acc.quantity).toLocaleString('ko-KR', { maximumFractionDigits: 12 }) + unit);
+        }
+        if (acc.avgPrice > 0) info.push('평단 ' + won(acc.avgPrice));
+        if (acc.lastPrice && acc.lastPriceAt) {
+            const time = new Date(acc.lastPriceAt).toLocaleString('ko-KR', { dateStyle: 'short', timeStyle: 'short' });
+            info.push('최근가 ' + won(Math.round(acc.lastKrwPrice || acc.lastPrice)) + ' (' + time + ')');
+        }
+        row.innerHTML = `
+            <i class="category-icon bi bi-${icon}" aria-hidden="true"></i>
+            <div class="account-name"><strong>${escapeText(acc.name)}</strong></div>
+            <div class="account-value"><strong>${won(balance)}</strong></div>
+            <div class="account-actions owner-only"></div>`;
+        if (info.length) {
+            const meta = document.createElement('small');
+            meta.textContent = info.join(' · ');
+            row.querySelector('.account-name').append(meta);
+        }
+        if (principal) {
+            const result = document.createElement('small');
+            result.className = profit > 0 ? 'income-text' : profit < 0 ? 'expense-text' : '';
+            result.textContent = profitText(profit, principal);
+            row.querySelector('.account-value').append(result);
+        }
+        function action(label, symbol, handler) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.title = label;
+            button.setAttribute('aria-label', acc.name + ' ' + label);
+            button.innerHTML = `<i class="bi bi-${symbol}" aria-hidden="true"></i>`;
+            button.onclick = handler;
+            row.querySelector('.account-actions').append(button);
+        }
+        if (ticker) action('시세 적용', 'arrow-repeat', () => fetchAndApplyPrice(acc.id));
+        action('계좌 수정', 'pencil', () => fillAccountEditor(acc));
+        action('삭제', 'trash3', () => deleteAccount(acc.id));
+        return row;
     }
 
     accountEditor.onsubmit = async event => {
@@ -1062,6 +1088,7 @@
         try {
             await queueSettings({ ...getSettingsSnapshot(), accounts: updated });
             accounts = updated;
+            byId('accountSearch').value = '';
             localStorage.setItem('couple_accounts', JSON.stringify(accounts));
             fillAccountEditor();
             renderAccountList();

@@ -446,3 +446,43 @@ h2 small { font-size: 13px; color: var(--ink-sub); font-weight: 500; margin-left
     .row-data strong { font-size: 13px; }
     .type-filter button { padding-inline: 6px; }
 }
+
+.account-register { font-variant-numeric: tabular-nums; }
+.register-summary, .register-tools, .account-actions { display: flex; align-items: center; gap: 10px; }
+.register-summary, .register-tools { justify-content: space-between; flex-wrap: wrap; }
+.register-summary h3 { font-size: 17px; }
+.register-summary h3 span { margin-left: 4px; color: var(--income); font-size: 14px; }
+.register-summary div { font-size: 13px; color: var(--ink-sub); }
+.register-summary strong { font-size: 20px; color: var(--stripe); margin-left: 6px; }
+.register-tools { margin: 14px 0; }
+.register-tools .search { flex: 1; min-width: 0; }
+.register-tools input { width: 100%; }
+#accountOrder { border: 0; color: var(--ink-sub); background: transparent; font-size: 14px; padding: 8px 0; }
+#accountListGroup { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.account-list-item { display: grid; grid-template-columns: 36px minmax(0,1fr) minmax(166px,auto) 122px; align-items: center; gap: 12px; border-bottom: 1px solid var(--line); padding: 16px 0; }
+.account-list-item .category-icon { width: 36px; height: 36px; border-radius: 11px; font-size: 16px; }
+.account-name strong { font-size: 15px; font-weight: 600; }
+.account-list-item small { display: block; margin-top: 4px; line-height: 1.5; font-size: 13px; }
+.account-name small { color: var(--ink-sub); }
+.account-value { text-align: right; }
+.account-value strong { font-size: 17px; }
+.account-actions { justify-content: flex-end; gap: 4px; }
+.account-actions button { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; color: var(--ink-sub); background: #f4f6f4; }
+.account-actions button:hover { color: var(--income); background: var(--mint); }
+.account-actions button:last-child:hover { color: var(--expense); background: #fff1eb; }
+.register-empty { padding: 28px 0; text-align: center; color: var(--ink-sub); }
+#priceTips summary { font-weight: 600; padding: 6px 0; }
+@media (max-width: 991px) {
+    .account-list-item { grid-template-columns: minmax(0,1fr) auto; gap: 6px 10px; align-items: start; padding: 14px 0; }
+    .account-list-item .category-icon { display: none; }
+    .account-value strong { font-size: 16px; }
+    .account-value { max-width: 43vw; }
+    .account-actions { grid-column: 1/-1; gap: 8px; }
+    .account-actions button { height: 38px; width: 42px; }
+    .account-list-item small { font-size: 12px; }
+    .register-tools input { font-size: 14px; }
+}
+@media (max-width: 370px) {
+    .register-tools .search { flex-basis: 100%; }
+    .register-summary strong { font-size: 17px; }
+}
