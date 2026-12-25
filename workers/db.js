@@ -29,14 +29,31 @@ export async function getTransactions(db, memberId) {
     }));
 }
 
-export async function insertTransaction(db, memberId, tx) {
-    await db.prepare(
+function transactionInsert(db, memberId, tx, now) {
+    return db.prepare(
         `INSERT INTO transactions (id, member_id, date, type, category, amount, memo, exclude_from_budget, created_at)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
     ).bind(
         String(tx.id), memberId, tx.date, tx.type, tx.category, tx.amount,
-        tx.desc || '', tx.excludeFromBudget ? 1 : 0, new Date().toISOString()
-    ).run();
+        tx.desc || '', tx.excludeFromBudget ? 1 : 0, now
+    );
+}
+
+export async function insertTransaction(db, memberId, tx) {
+    await transactionInsert(db, memberId, tx, new Date().toISOString()).run();
+}
+
+export async function insertTransactions(db, memberId, entries) {
+    const now = new Date().toISOString();
+    await db.batch(entries.map(tx => transactionInsert(db, memberId, tx, now)));
+}
+
+export async function updateTransaction(db, memberId, id, tx) {
+    const result = await db.prepare(
+        `UPDATE transactions SET date = ?, type = ?, category = ?, amount = ?, memo = ?, exclude_from_budget = ?
+         WHERE id = ? AND member_id = ?`
+    ).bind(tx.date, tx.type, tx.category, tx.amount, tx.desc || '', tx.excludeFromBudget ? 1 : 0, id, memberId).run();
+    return result.meta.changes > 0;
 }
 
 export async function deleteTransaction(db, memberId, txId) {
@@ -77,8 +94,8 @@ export async function getSettings(db, memberId) {
     };
 }
 
-export async function putSettings(db, memberId, settings) {
-    await db.prepare(
+function settingsUpsert(db, memberId, settings) {
+    return db.prepare(
         `INSERT INTO settings (member_id, title, accounts_json, categories_json, monthly_budgets_json, fixed_expenses_json, monthly_goals_json, monthly_assets_json, annual_savings_goals_json, updated_at, category_roles_json)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, COALESCE(?11, '{}'))
          ON CONFLICT(member_id) DO UPDATE SET
@@ -105,7 +122,11 @@ export async function putSettings(db, memberId, settings) {
         new Date().toISOString(),
         // 구버전 앱이 다른 설정을 저장해도 기존 분류를 유지한다.
         settings.categoryRoles == null ? null : JSON.stringify(settings.categoryRoles)
-    ).run();
+    );
+}
+
+export async function putSettings(db, memberId, settings) {
+    await settingsUpsert(db, memberId, settings).run();
 }
 
 export async function importBook(db, memberId, backup) {
@@ -114,15 +135,10 @@ export async function importBook(db, memberId, backup) {
 
     const statements = [
         db.prepare('DELETE FROM transactions WHERE member_id = ?').bind(memberId),
-        ...transactions.map(tx => db.prepare(
-            `INSERT INTO transactions (id, member_id, date, type, category, amount, memo, exclude_from_budget, created_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
-        ).bind(String(tx.id), memberId, tx.date, tx.type, tx.category, tx.amount, tx.desc || '', tx.excludeFromBudget ? 1 : 0, now))
+        ...transactions.map(tx => transactionInsert(db, memberId, tx, now))
     ];
 
-    await db.batch(statements);
-
-    await putSettings(db, memberId, {
+    statements.push(settingsUpsert(db, memberId, {
         title: backup.appTitle,
         accounts: backup.accounts,
         categories: backup.categories,
@@ -132,7 +148,8 @@ export async function importBook(db, memberId, backup) {
         monthlyGoals: backup.monthlyGoals,
         monthlyAssetsData: backup.monthlyAssetsData,
         annualSavingsGoals: backup.annualSavingsGoals
-    });
+    }));
+    await db.batch(statements);
 
     return transactions.length;
 }

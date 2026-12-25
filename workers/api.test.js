@@ -106,6 +106,29 @@ describe('POST /api/books/:memberId/transactions', () => {
     });
 });
 
+describe('연속 입력과 수정', () => {
+    const path = '/api/books/m-jt/transactions';
+    const tx = { id: 1, date: '2026-07-31', amount: 5000, type: 'expense', category: '식비', desc: '점심' };
+    const post = transactions => handleApiRequest(req(path, { method: 'POST', code: 'JT-CODE', body: { transactions } }), env);
+    const get = async () => (await (await handleApiRequest(req(path.replace('/transactions', ''), { code: 'JT-CODE' }), env)).json()).transactions;
+
+    it('잘못된 날짜나 중복 ID가 있으면 묶음 전체를 취소한다', async () => {
+        expect((await post([tx, { ...tx, id: 2, date: '2026-02-30' }])).status).toBe(400);
+        expect((await post([tx, tx])).status).toBe(409);
+        expect(await get()).toEqual([]);
+    });
+
+    it('본인 거래만 같은 ID로 수정한다', async () => {
+        expect((await post([tx, { ...tx, id: 2 }])).status).toBe(201);
+        const edit = code => handleApiRequest(req(path + '/1', {
+            method: 'PUT', code, body: { transaction: { ...tx, amount: 8500 } }
+        }), env);
+        expect((await edit('MJ-CODE')).status).toBe(403);
+        expect((await edit('JT-CODE')).status).toBe(200);
+        expect(await get()).toMatchObject([{ id: 2, amount: 5000 }, { id: 1, amount: 8500 }]);
+    });
+});
+
 describe('DELETE /api/books/:memberId/transactions/:id', () => {
     it('본인 책의 거래를 삭제할 수 있다', async () => {
         await handleApiRequest(req('/api/books/m-jt/transactions', {

@@ -9,7 +9,7 @@ export const API_CORS_HEADERS = {
 function json(body, status = 200) {
     return new Response(JSON.stringify(body), {
         status,
-        headers: { ...API_CORS_HEADERS, 'Content-Type': 'application/json; charset=utf-8' }
+        headers: { ...API_CORS_HEADERS, 'Cache-Control': 'no-store', 'Content-Type': 'application/json; charset=utf-8' }
     });
 }
 
@@ -20,6 +20,16 @@ async function parseJsonBody(request) {
     } catch (e) {
         return { error: json({ success: false, message: '잘못된 요청 본문입니다.' }, 400) };
     }
+}
+
+function validEntry(tx) {
+    if (!tx || !/^\d{4}-\d{2}-\d{2}$/.test(tx.date)) return false;
+    const date = new Date(tx.date);
+    return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === tx.date
+        && ['expense', 'income'].includes(tx.type)
+        && Number.isSafeInteger(tx.amount) && tx.amount > 0
+        && typeof tx.category === 'string' && tx.category.trim().length > 0
+        && (tx.desc == null || typeof tx.desc === 'string');
 }
 
 async function requireMember(request, env) {
@@ -75,8 +85,33 @@ export async function handleApiRequest(request, env) {
         if (parts.length === 4 && parts[3] === 'transactions' && request.method === 'POST') {
             const { body, error: parseError } = await parseJsonBody(request);
             if (parseError) return parseError;
+            if (Array.isArray(body?.transactions)) {
+                const entries = body.transactions;
+                if (!entries.length || entries.length > 100 || entries.some(tx => !validEntry(tx) || !Number.isSafeInteger(tx.id))) {
+                    return json({ success: false, message: '한 번에 1~100건의 올바른 거래를 입력해 주세요.' }, 400);
+                }
+                try {
+                    await db.insertTransactions(env.DB, member.id, entries);
+                } catch (error) {
+                    if (!String(error).includes('UNIQUE constraint')) throw error;
+                    return json({ success: false, message: '이미 저장된 거래가 있어요. 새로고침 후 확인해 주세요.' }, 409);
+                }
+                return json({ success: true, count: entries.length }, 201);
+            }
+            if (!validEntry(body?.transaction) || !Number.isFinite(body.transaction.id)) {
+                return json({ success: false, message: '거래 날짜, 분류, 금액을 확인해 주세요.' }, 400);
+            }
             await db.insertTransaction(env.DB, targetMemberId, body.transaction);
             return json({ success: true }, 201);
+        }
+
+        if (parts.length === 5 && parts[3] === 'transactions' && request.method === 'PUT') {
+            const { body, error } = await parseJsonBody(request);
+            if (error) return error;
+            if (!validEntry(body?.transaction)) return json({ success: false, message: '거래 내용을 확인해 주세요.' }, 400);
+            const updated = await db.updateTransaction(env.DB, member.id, parts[4], body.transaction);
+            if (!updated) return json({ success: false, message: '수정할 거래를 찾지 못했어요.' }, 404);
+            return json({ success: true });
         }
 
         if (parts.length === 5 && parts[3] === 'transactions' && request.method === 'DELETE') {

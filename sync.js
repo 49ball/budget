@@ -1,15 +1,8 @@
 const DEFAULT_COUPLE_API_URL = 'https://budget-price-worker.49ball.workers.dev';
 
 function getApiBaseUrl() {
-    let url = localStorage.getItem('couple_api_base_url');
-    if (!url) {
-        const suggested = localStorage.getItem('budget_price_api_url') || DEFAULT_COUPLE_API_URL;
-        url = prompt('가계부 서버 주소를 입력해주세요 (Cloudflare Worker 주소):', suggested);
-        if (url) {
-            localStorage.setItem('couple_api_base_url', url.trim());
-        }
-    }
-    return (url || '').replace(/\/$/, '');
+    const url = localStorage.getItem('couple_api_base_url') || DEFAULT_COUPLE_API_URL;
+    return url.replace(/\/$/, '');
 }
 
 async function apiRequest(path, { method = 'GET', code, body } = {}) {
@@ -19,12 +12,15 @@ async function apiRequest(path, { method = 'GET', code, body } = {}) {
     const response = await fetch(`${getApiBaseUrl()}${path}`, {
         method,
         headers,
-        body: body ? JSON.stringify(body) : undefined
+        body: body ? JSON.stringify(body) : undefined,
+        signal: AbortSignal.timeout(30000)
     });
 
-    const data = await response.json();
-    if (!response.ok || !data.success) {
-        throw new Error(data.message || `요청에 실패했습니다 (${response.status})`);
+    const data = await response.json().catch(() => null);
+    if (!response.ok || !data?.success) {
+        const error = new Error(data?.message || `요청에 실패했습니다 (${response.status})`);
+        error.status = response.status;
+        throw error;
     }
     return data;
 }
@@ -35,10 +31,6 @@ function apiLogin(code) {
 
 function apiGetBook(memberId, code) {
     return apiRequest(`/api/books/${memberId}`, { method: 'GET', code });
-}
-
-function apiCreateTransaction(memberId, code, transaction) {
-    return apiRequest(`/api/books/${memberId}/transactions`, { method: 'POST', code, body: { transaction } });
 }
 
 function apiDeleteTransaction(memberId, code, transactionId) {
@@ -76,26 +68,8 @@ async function ensureLoggedIn() {
     if (syncSession) return syncSession;
 
     const savedCode = localStorage.getItem('couple_member_code');
-    if (savedCode) {
-        try {
-            return await loginWithCode(savedCode);
-        } catch (err) {
-            localStorage.removeItem('couple_member_code');
-            alert('저장된 코드로 로그인하지 못했습니다. 코드를 다시 입력해주세요.\n' + err.message);
-        }
-    }
-
-    const enteredCode = prompt('가계부 코드를 입력해주세요:');
-    if (!enteredCode) {
-        throw new Error('로그인 코드가 필요합니다.');
-    }
-
-    try {
-        return await loginWithCode(enteredCode.trim());
-    } catch (err) {
-        alert('로그인에 실패했습니다.\n' + err.message);
-        return ensureLoggedIn();
-    }
+    if (!savedCode) throw new Error('가계부 코드를 입력해 주세요.');
+    return loginWithCode(savedCode);
 }
 
 async function fetchOwnBook() {
@@ -111,9 +85,14 @@ async function fetchPartnerBook() {
     return apiGetBook(session.partnerId, session.code);
 }
 
-async function pushNewTransaction(transaction) {
-    const session = await ensureLoggedIn();
-    return apiCreateTransaction(session.memberId, session.code, transaction);
+async function pushEntries(transactions) {
+    const { memberId, code } = await ensureLoggedIn();
+    return apiRequest(`/api/books/${memberId}/transactions`, { method: 'POST', code, body: { transactions } });
+}
+
+async function pushEdit(transaction) {
+    const { memberId, code } = await ensureLoggedIn();
+    return apiRequest(`/api/books/${memberId}/transactions/${transaction.id}`, { method: 'PUT', code, body: { transaction } });
 }
 
 async function pushDeleteTransaction(transactionId) {

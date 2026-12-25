@@ -71,35 +71,6 @@
         ::-webkit-scrollbar-thumb { background: rgba(27,67,50,0.25); border-radius: 3px; }
         ::-webkit-scrollbar-thumb:hover { background: rgba(27,67,50,0.4); }
 
-        /* ── Navbar: 통장 겉표지의 은행 띠 ── */
-        .navbar {
-            background: var(--stripe) !important;
-            border-bottom: none;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.15);
-            position: relative; z-index: 100;
-        }
-        .navbar-brand { font-weight: 700; letter-spacing: -0.3px; color: var(--stripe-text) !important; }
-
-        /* navbar는 초록 배경이라, 잉크색(검정) 기준인 일반 아웃라인 버튼 규칙을
-           그대로 쓰면 안 보인다. 여기서만 크림색 기준으로 다시 정의한다. */
-        .navbar .btn-outline-light, .navbar .btn-outline-secondary,
-        .navbar .btn-outline-warning, .navbar .btn-outline-success,
-        .navbar .btn-outline-primary, .navbar .btn-outline-info,
-        .navbar .btn-outline-danger {
-            color: var(--stripe-text);
-            border-color: rgba(242,239,230,0.45);
-            background: transparent;
-        }
-        .navbar .btn-outline-light:hover, .navbar .btn-outline-secondary:hover,
-        .navbar .btn-outline-warning:hover, .navbar .btn-outline-success:hover,
-        .navbar .btn-outline-primary:hover, .navbar .btn-outline-info:hover,
-        .navbar .btn-outline-danger:hover {
-            background: rgba(242,239,230,0.14);
-            color: var(--stripe-text);
-            border-color: var(--stripe-text);
-        }
-        .navbar .btn:focus-visible { outline-color: var(--stripe-text); }
-
         /* ── 카드: 유리블러 없이 평평한 종이 패널 + 실선 테두리 ── */
         .card {
             background: #FBF9F3;
@@ -140,37 +111,6 @@
             .assets-ledger .asset-block:first-child { border-top: none; }
         }
 
-        /* ── Goal banner ── */
-        .alert.alert-info {
-            background: #FBF9F3 !important;
-            border: 1px solid var(--line-strong) !important;
-            border-radius: var(--radius) !important;
-            color: var(--ink) !important;
-        }
-        #coupleGoalDisplay { color: var(--ink) !important; }
-        #monthlySummaryLine { color: var(--ink-sub) !important; }
-        #monthlySummaryLine b { color: var(--expense); }
-        .report-teaser-box {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            width: fit-content;
-            max-width: 100%;
-            margin-left: auto;
-            margin-right: auto;
-            background: #FBF9F3;
-            border: 1px solid var(--line);
-            border-radius: var(--radius);
-            padding: 6px 14px;
-            font-size: 0.8rem;
-            color: var(--ink-sub);
-            cursor: pointer;
-            transition: background-color 0.15s;
-        }
-        .report-teaser-box:hover { background: #f0ede2; }
-        .report-teaser-box i { font-size: 0.68rem; }
-        #monthlyReportTeaser b { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ink); }
         .savings-preview {
             padding: 12px;
             border: 1px solid var(--line);
@@ -292,81 +232,6 @@
             background: rgba(181,101,46,0.14); color: #B5652E; border-color: #B5652E;
         }
 
-        /* ── Calendar ── */
-        .calendar-grid {
-            display: grid;
-            grid-template-columns: repeat(7, 1fr);
-            gap: 1px;
-            background: var(--line);
-            border: 1px solid var(--line);
-        }
-        .calendar-day {
-            height: 110px;
-            border-radius: 0;
-            background: #FBF9F3 !important;
-            border: none !important;
-            position: relative;
-            cursor: pointer;
-            transition: background-color 0.15s;
-        }
-        .calendar-day:hover {
-            background: #f0ede2 !important;
-        }
-        /* 그 달의 최고 지출일 대비 상대적으로 많이 쓴 날은 배경이 짙어진다. */
-        .calendar-day.day-medium { background: rgba(122,46,34,0.08) !important; }
-        .calendar-day.day-heavy  { background: rgba(122,46,34,0.16) !important; }
-        /* 오늘까지 지출이 전혀 없었던 날은 "참잘했어요" 도장을 찍는다.
-           빨간 잉크는 이미 "지출 늘음" 전용이라, 좋은 신호를 나타내는
-           이 도장은 수입과 같은 초록 잉크를 쓴다. 사각형 위주인 화면에서
-           원형은 여기서만 써서 "이건 진짜 도장이다"라는 게 바로 느껴지게 한다. */
-        .calendar-day.day-quiet::after {
-            content: '참\A잘했어요';
-            white-space: pre;
-            position: absolute;
-            bottom: 8px; left: 8px;
-            width: 42px; height: 42px;
-            border-radius: 50%;
-            border: 1.5px solid var(--income);
-            box-shadow: inset 0 0 0 3px rgba(27,67,50,0.15);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            font-family: 'Noto Sans KR', -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-            font-size: 0.5rem;
-            font-weight: 700;
-            line-height: 1.3;
-            color: var(--income);
-            opacity: 0.85;
-            transform: rotate(-9deg);
-        }
-        /* 이번 달 무지출일. 날짜 개수를 도장 안에 통째로 새겨서 하나의 도장처럼 보이게 한다. */
-        #noSpendBadge {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 52px; height: 52px;
-            border-radius: 50%;
-            border: 1.5px solid var(--income);
-            box-shadow: inset 0 0 0 3px rgba(27,67,50,0.15);
-            font-family: 'Noto Sans KR', -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-            font-size: 0.52rem;
-            font-weight: 700;
-            line-height: 1.25;
-            color: var(--income);
-            text-align: center;
-            transform: rotate(-9deg);
-            white-space: pre;
-        }
-        .calendar-day.selected {
-            box-shadow: inset 0 0 0 2px var(--stripe);
-            background: rgba(27,67,50,0.08) !important;
-        }
-        .calendar-day .date { position: absolute; top: 10px; left: 13px; font-weight: 700; }
-        .calendar-day .amount {
-            position: absolute; bottom: 10px; right: 11px;
-            font-family: var(--font-mono); font-size: 0.78rem; font-weight: 600;
-        }
         .expense-text { color: var(--expense); }
         .income-text  { color: var(--income); }
 
@@ -536,60 +401,172 @@
             .account-actions   { justify-content: flex-start; min-width: 0; width: 100%; }
         }
     </style>
+    <link rel="stylesheet" href="ledger.css?v=1">
 </head>
 <body>
-
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
-    <div class="container">
-        <a class="navbar-brand" href="#" id="appTitle" onclick="editTitle()" style="cursor: pointer;" title="클릭하여 이름 변경">📒 커플 가계부</a>
-        <div>
-            <button class="btn btn-outline-light btn-sm me-2" onclick="openGuideModal()">📖 사용법</button>
-            <button class="btn btn-outline-light btn-sm me-2 owner-only" onclick="openFixedExpenseModal()">🔄 고정지출 관리</button>
-            <button class="btn btn-outline-primary btn-sm" onclick="openAssetTrendReport()">📈 자산 변동</button>
-            <button class="btn btn-outline-success btn-sm ms-2 owner-only" onclick="syncAllStockPrices()">📈 시세 업데이트</button>
-            <button class="btn btn-outline-info btn-sm ms-2 owner-only" onclick="exportData()">💾 백업 저장</button>
-            <button class="btn btn-outline-secondary btn-sm owner-only" onclick="document.getElementById('importFile').click()">📂 백업 불러오기</button>
-            <button class="btn btn-outline-success btn-sm" onclick="exportToCSV()">📊 엑셀 저장</button>
-            <button class="btn btn-outline-light btn-sm ms-2" id="accountSwitchBtn" onclick="switchAccount()">👤 계정 전환</button>
+<section class="welcome" id="welcome">
+    <div class="access">
+        <div class="cover">
+            <span class="brand-mark"><i class="bi bi-journal-bookmark-fill"></i></span>
+            <strong>커플 가계부</strong>
         </div>
+        <form id="loginForm">
+            <h1>가계부 열기</h1>
+            <label for="memberCode">내 가계부 코드</label>
+            <input class="form-control" type="password" id="memberCode" autocomplete="current-password" required>
+            <p id="loginError" role="alert"></p>
+            <button type="submit" class="btn btn-primary w-100">로그인</button>
+        </form>
+        <p id="loadingBook" role="status" hidden>가계부를 불러오고 있어요…</p>
     </div>
-</nav>
+</section>
 
-<div class="container mb-3" id="bookTabBar" style="display:none;">
-    <ul class="nav nav-pills">
-        <li class="nav-item"><button type="button" class="nav-link active" id="tabMine" onclick="switchBookTab('mine')">내 가계부</button></li>
-        <li class="nav-item"><button type="button" class="nav-link" id="tabPartner" onclick="switchBookTab('partner')">상대방 가계부</button></li>
-    </ul>
-</div>
-
-<div class="container">
-    <!-- 0. 커플 목표 -->
-    <div class="alert alert-info d-flex justify-content-between align-items-center mb-4">
-        <div id="coupleGoalDisplay" class="fw-bold fs-5 text-primary" style="letter-spacing: -0.5px;">🎯 우리의 목표: </div>
-        <button class="btn btn-sm btn-primary text-white owner-only" onclick="editGoal()">목표 설정</button>
-    </div>
-    <!-- 이번 달 지출을 지난달과 비교해 한 줄로 해석해준다. 숫자만 보여주지 않고
-         "잘 하고 있나"에 바로 답하기 위함 -->
-    <div class="text-center mb-2" style="margin-top: -14px;">
-        <span id="monthlySummaryLine" style="font-size: 0.88rem; letter-spacing: -0.1px;"></span>
-    </div>
-    <!-- 지난달 리포트 한 줄 미리보기. 버튼을 찾아 눌러야 하는 대신, 몰아서
-         입력하고 열어보는 습관과 맞게 열 때마다 자연스럽게 보이게 한다.
-         클릭하면 월간 리포트 모달이 그대로 열리고, 그 안에서 ◀▶로 다른 달도 볼 수 있다. -->
-    <div class="d-flex flex-wrap justify-content-center align-items-stretch gap-2 mb-4">
-        <button type="button" id="monthlyReportTeaserBox" class="report-teaser-box mx-0" onclick="openMonthlyReport()">
-            <span id="monthlyReportTeaser"></span>
-            <i class="bi bi-chevron-right"></i>
-        </button>
-        <button type="button" id="savingsSettings" class="btn btn-sm btn-primary owner-only" onclick="openCategoryModal()">
-            <i class="bi bi-sliders me-1"></i> 저축률 설정
-        </button>
-    </div>
-
+<div id="workspace" hidden>
+    <header class="appbar">
+        <div class="wrap head-tools">
+            <div class="brand"><span class="brand-mark"><i class="bi bi-journal-bookmark-fill"></i></span><strong id="appTitle">커플 가계부</strong></div>
+            <nav id="sections" aria-label="가계부 메뉴">
+                <button data-page="ledger" class="active"><i class="bi bi-receipt"></i>내역</button>
+                <button data-page="calendar"><i class="bi bi-calendar3"></i>달력</button>
+                <button id="mobileEntry" class="owner-only" aria-label="내역 입력"><i class="bi bi-plus-lg"></i></button>
+                <button data-page="analysis"><i class="bi bi-pie-chart"></i>분석</button>
+                <button data-page="assets"><i class="bi bi-wallet2"></i>자산</button>
+            </nav>
+            <div class="book-tools">
+                <div id="bookTabBar" class="switcher" hidden>
+                    <button id="tabMine" class="active" onclick="switchBookTab('mine')">내 가계부</button>
+                    <button id="tabPartner" onclick="switchBookTab('partner')">상대방</button>
+                </div>
+                <div class="dropdown">
+                    <button class="icon-btn" aria-label="설정 및 관리" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-gear"></i></button>
+                    <div class="dropdown-menu dropdown-menu-end">
+                        <button class="dropdown-item owner-only" onclick="editTitle()"><i class="bi bi-pencil"></i>가계부 이름 변경</button>
+                        <button class="dropdown-item owner-only" onclick="openFixedExpenseModal()"><i class="bi bi-arrow-repeat"></i>고정 지출 관리</button>
+                        <button class="dropdown-item owner-only" onclick="openCategoryModal()"><i class="bi bi-sliders"></i>저축률 · 카테고리</button>
+                        <hr class="dropdown-divider">
+                        <button class="dropdown-item" onclick="exportToCSV()"><i class="bi bi-filetype-csv"></i>엑셀용 CSV 저장</button>
+                        <button class="dropdown-item owner-only" onclick="exportData()"><i class="bi bi-download"></i>백업 저장</button>
+                        <button class="dropdown-item owner-only" onclick="document.getElementById('importFile').click()"><i class="bi bi-upload"></i>백업 불러오기</button>
+                        <hr class="dropdown-divider">
+                        <button class="dropdown-item" onclick="openGuideModal()"><i class="bi bi-question-circle"></i>사용법</button>
+                        <button class="dropdown-item" onclick="switchAccount()"><i class="bi bi-box-arrow-right"></i><span id="accountSwitchBtn">계정 전환</span></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+    <main class="wrap dashboard">
+        <div class="period">
+            <div class="month-picker">
+                <button class="icon-btn" aria-label="이전 달" onclick="changeMonth(-1)"><i class="bi bi-chevron-left"></i></button>
+                <label><span id="currentMonthDisplay"></span><input type="month" aria-label="조회 월" id="viewMonth"></label>
+                <button class="icon-btn" aria-label="다음 달" onclick="changeMonth(1)"><i class="bi bi-chevron-right"></i></button>
+                <button class="small-action" id="todayBtn">이번 달</button>
+            </div>
+            <div class="period-tools">
+                <span id="syncState" role="status"></span>
+                <button id="savingsSettings" class="small-action owner-only" onclick="openCategoryModal()"><i class="bi bi-sliders"></i> 저축률 설정</button>
+            </div>
+        </div>
+        <section class="overview" aria-label="월별 요약">
+            <button class="savings-face" id="monthlyReportTeaserBox" onclick="openMonthlyReport()">
+                <span><small>저축액 <i class="bi bi-chevron-right"></i></small><strong id="netSaved"></strong></span>
+                <span id="rateDial"><span>저축률<b id="netRate"></b></span></span>
+            </button>
+            <div class="metric"><small><i class="bi bi-arrow-down-left"></i>소득</small><strong id="netIncome"></strong></div>
+            <div class="metric"><small><i class="bi bi-arrow-up-right"></i>소비</small><strong id="netSpent"></strong></div>
+            <div class="metric"><small><i class="bi bi-bank"></i>저축·투자 납입</small><strong id="invested"></strong></div>
+        </section>
+        <div id="ledgerPage" class="book-layout">
+            <div class="book-main">
+                <section id="calendarPanel" class="panel" hidden>
+                    <div class="panel-head"><h2>월간 달력</h2><span id="noSpendBadge"></span></div>
+                    <div id="calendarGrid" class="calendar-grid"></div>
+                </section>
+                <section class="panel entries" id="entries">
+                    <div class="panel-head">
+                        <h2>거래 내역 <small id="entryCount"></small></h2>
+                        <label class="search"><i class="bi bi-search"></i><input id="searchEntries" type="search" autocomplete="off" placeholder="내용, 분류, 금액 검색" aria-label="이번 달 내역 검색"></label>
+                    </div>
+                    <div class="entry-tools">
+                        <div class="type-filter">
+                            <button data-filter="all" class="active">전체</button>
+                            <button data-filter="expense">지출</button>
+                            <button data-filter="income">수입</button>
+                            <button data-filter="asset">자산 이동</button>
+                        </div>
+                        <select id="sortEntries" aria-label="내역 정렬"><option value="new">최신순</option><option value="old">오래된순</option><option value="high">금액순</option></select>
+                    </div>
+                    <button id="dayFilter" class="small-action" hidden></button>
+                    <div id="transactionList"></div>
+                </section>
+            </div>
+            <aside id="composer" class="offcanvas-lg offcanvas-bottom owner-only" tabindex="-1" aria-labelledby="editorTitle">
+                <div class="panel editor">
+                    <div class="panel-head">
+                        <h2 id="editorTitle">내역 입력</h2>
+                        <button class="link-action" id="fixedButton" onclick="openFixedExpenseModal()"><i class="bi bi-arrow-repeat"></i> 고정 지출</button>
+                        <button class="icon-btn d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#composer" aria-label="닫기"><i class="bi bi-x-lg"></i></button>
+                    </div>
+                    <div class="switcher" id="entryModes">
+                        <button data-mode="quick" class="active"><i class="bi bi-lightning-charge-fill"></i> 빠른 입력</button>
+                        <button data-mode="detail">상세 입력</button>
+                    </div>
+                    <fieldset id="editorFields">
+                        <div class="day-picker">
+                            <button class="icon-btn" aria-label="전날" id="prevDay"><i class="bi bi-chevron-left"></i></button>
+                            <input type="date" id="date" aria-label="입력 날짜" required>
+                            <button class="icon-btn" aria-label="다음 날" id="nextDay"><i class="bi bi-chevron-right"></i></button>
+                        </div>
+                        <form id="quickForm">
+                            <textarea id="quickText" aria-label="내용과 금액 빠른 입력" placeholder="점심 9500&#10;카페 4500" rows="2" maxlength="8000"></textarea>
+                            <div class="typing-help"><span>1~31만 입력하면 날짜 이동</span><span class="d-none d-lg-inline">줄바꿈 <kbd>Shift ↵</kbd></span><span class="d-lg-none">한 줄에 한 건씩</span></div>
+                            <div id="recentChoices"></div>
+                            <div id="quickPreview"></div>
+                            <button class="primary-action" id="quickSave"><span>저장하고 계속 입력</span><i class="bi bi-arrow-return-left"></i></button>
+                        </form>
+                        <form id="accountForm" hidden>
+                            <div class="entry-pair">
+                                <select class="form-select" id="type" aria-label="유형"><option value="expense">지출</option><option value="income">수입</option></select>
+                                <select class="form-select" id="category" aria-label="카테고리" required></select>
+                            </div>
+                            <input class="form-control" type="text" inputmode="numeric" id="amount" placeholder="금액 (원)" aria-label="금액" required>
+                            <input class="form-control" id="desc" placeholder="내용" aria-label="내용">
+                            <label id="excludeBudgetArea"><input type="checkbox" id="excludeFromBudget"> 월수입 배분 잔액에서 제외</label>
+                            <button class="primary-action" id="saveBtn">저장하고 계속 입력</button>
+                            <button type="button" class="btn btn-secondary w-100" id="cancelEditBtn" hidden onclick="cancelEdit()">수정 취소</button>
+                        </form>
+                    </fieldset>
+                    <div id="entryStatus" role="status"></div>
+                    <div id="dayReview"></div>
+                </div>
+            </aside>
+        </div>
+        <section id="analysisPage" hidden>
+            <div class="panel">
+                <div class="panel-head"><h2>월간 결산</h2><button class="small-action" onclick="openMonthlyReport()">리포트 보기 <i class="bi bi-chevron-right"></i></button></div>
+                <div id="historyRows"></div>
+            </div>
+            <div class="analysis-grid">
+                <section class="panel"><h2>지출 추이</h2><p id="monthlySummaryLine"></p><div class="chart-area"><canvas id="barChart"></canvas></div></section>
+                <section class="panel"><h2>분류별 지출</h2><p>항목을 누르면 거래 내역을 볼 수 있어요.</p><div class="chart-area"><canvas id="pieChart"></canvas></div></section>
+            </div>
+            <div class="panel">
+                <div class="panel-head"><h2>월수입 배분</h2><small>수입 <span id="monthIncome"></span> · 지출 <span id="monthExpense"></span></small></div>
+                <p id="budgetStatusText"></p>
+                <div class="progress"><div id="budgetProgressBar" class="progress-bar" role="progressbar"></div></div>
+                <div class="panel-head mt-4"><span id="coupleGoalDisplay"></span><button class="small-action owner-only" onclick="editGoal()">목표 설정</button></div>
+            </div>
+        </section>
+        <section id="assetsPage" hidden>
+            <div class="panel-head mb-3"><h2>보유 자산</h2><div class="d-flex gap-2">
+                <button class="small-action owner-only" onclick="syncAllStockPrices()">시세 업데이트</button>
+                <button class="small-action" onclick="openAssetTrendReport()">자산 변동</button>
+            </div></div>
     <!-- 1. 자산 및 주식 현황: 통장처럼 한 줄에 괘선으로 구획을 나눈다 -->
     <div class="assets-ledger">
         <div class="asset-block">
-            <div class="a-label">💰 현재 총 자산</div>
+            <div class="a-label">현재 총 자산</div>
             <div class="a-num" id="totalAsset">0원</div>
             <div class="a-sub">등록된 자산 계좌 잔액 합계</div>
             <hr style="border-color: var(--line); opacity: 1; margin: 10px 0;">
@@ -599,13 +576,13 @@
             </div>
             <hr style="border-color: var(--line); opacity: 1; margin: 10px 0;">
             <div class="d-flex align-items-center justify-content-between mb-1">
-                <span class="a-sub" id="annualGoalLabel" style="margin:0;">🎯 연간 저축 목표</span>
+                <span class="a-sub" id="annualGoalLabel" style="margin:0;">연간 저축 목표</span>
                 <button class="btn btn-sm btn-secondary owner-only" style="font-size: 0.78rem; padding: 2px 10px;" onclick="editAnnualSavingsGoal()">목표 수정</button>
             </div>
             <div id="annualGoalProgress"></div>
         </div>
         <div class="asset-block clickable" onclick="openAccountManager('stock')" title="클릭하여 계좌 관리">
-            <div class="a-label">📈 주식/투자 자산 <small style="font-size:0.85em">(클릭 관리)</small></div>
+            <div class="a-label">주식/투자 자산 <small style="font-size:0.85em">(클릭 관리)</small></div>
             <div class="a-num" id="stockAssetDisplay">0원</div>
             <div class="a-sub" id="stockAccountCount">* 등록된 계좌: 0개</div>
             <div class="a-sub" id="priceUpdateStatus">시세 업데이트 전</div>
@@ -627,133 +604,16 @@
             </div>
         </div>
         <div class="asset-block clickable" onclick="openAccountManager('savings')" title="클릭하여 계좌 관리">
-            <div class="a-label">🏦 예적금 자산 <small style="font-size:0.85em">(클릭 관리)</small></div>
+            <div class="a-label">예적금 자산 <small style="font-size:0.85em">(클릭 관리)</small></div>
             <div class="a-num" id="savingsAssetDisplay">0원</div>
             <div class="a-sub" id="savingsAccountCount">* 등록된 계좌: 0개</div>
         </div>
     </div>
 
-    <!-- 2. 입력 폼 -->
-    <div class="card p-4">
-        <h4>🖊️ 내역 입력하기</h4>
-        <form id="accountForm" class="row g-3 owner-only">
-            <div class="col-md-2">
-                <input type="date" class="form-control" id="date" required>
-            </div>
-            <div class="col-md-2">
-                <select class="form-select" id="type">
-                    <option value="expense">지출</option>
-                    <option value="income">수입</option>
-                </select>
-            </div>
-            <div class="col-md-3">
-                <div class="input-group">
-                    <select class="form-select" id="category">
-                        <!-- 자바스크립트로 채워짐 -->
-                    </select>
-                    <button class="btn btn-outline-secondary" type="button" onclick="openCategoryModal()" title="카테고리 관리" aria-label="카테고리 관리 및 돈의 성격 설정">⚙️</button>
-                </div>
-            </div>
-            <div class="col-md-2">
-                <input type="number" class="form-control" id="amount" placeholder="금액" required>
-            </div>
-            <div class="col-md-3">
-                <input type="text" class="form-control" id="desc" placeholder="내용 (예: 데이트)">
-            </div>
-            
-            <div class="col-12 d-flex justify-content-center" id="excludeBudgetArea">
-                <div class="form-check" style="padding: 6px 14px; background: #f0ede2; border-radius: 4px; border: 1px solid var(--line); display: inline-flex; align-items: center; gap: 8px;">
-                    <input class="form-check-input mt-0" type="checkbox" id="excludeFromBudget">
-                    <label class="form-check-label text-muted small" for="excludeFromBudget" style="font-size: 0.82rem;">
-                        월수입 배분 잔액에서 제외
-                    </label>
-                </div>
-            </div>
-            <div class="col-12">
-                <button type="submit" class="btn btn-primary w-100" id="saveBtn">저장하기</button>
-                <button type="button" class="btn btn-secondary w-100 mt-2" id="cancelEditBtn" style="display:none;" onclick="cancelEdit()">수정 취소</button>
-                <!-- 저장 확인 애니메이션이 뜨는 자리. 실제 "지출: N원" 배지는 차트를
-                     지나야 나오는 아래쪽에 있어 저장 직후엔 화면 밖이라 안 보였다.
-                     버튼 바로 아래에 같은 값을 항상 함께 보여주는 자리를 둬서,
-                     여길 굴러가게 한다. -->
-                <div class="text-center mt-2" style="font-size: 0.82rem; color: var(--ink-sub);">
-                    이번 달 지출 <span class="amount-num" id="saveBtnExpensePreview" style="font-weight: 700; color: var(--ink);">0원</span>
-                </div>
-            </div>
-        </form>
-    </div>
-
-    <!-- 3. 차트 리포트 -->
-    <div class="row mb-4">
-        <div class="col-md-6">
-            <div class="card p-3 h-100">
-                <h5>📊 이번 달 지출/수입 추이</h5>
-                <div style="position:relative; height:350px;">
-                    <canvas id="barChart"></canvas>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-6">
-            <div class="card p-3 h-100">
-                <h5>🍕 카테고리별 지출 <small class="text-muted" style="font-size:0.7em;">클릭하면 내역 확인</small></h5>
-                <div style="position:relative; height:350px;">
-                    <canvas id="pieChart" style="cursor:pointer;"></canvas>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- 4. 달력 및 내역 리스트 -->
-    <div class="row">
-        <div class="col-md-12">
-            <div class="card p-3">
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <div class="d-flex align-items-center">
-                        <button class="btn btn-outline-secondary btn-sm me-2" onclick="changeMonth(-1)"><i class="bi bi-chevron-left"></i></button>
-                        <h5 class="mb-0" id="currentMonthDisplay">YYYY년 MM월</h5>
-                        <button class="btn btn-outline-secondary btn-sm ms-2" onclick="changeMonth(1)"><i class="bi bi-chevron-right"></i></button>
-                    </div>
-                    <div class="d-flex align-items-center gap-2">
-                        <span id="noSpendBadge" title="이번 달 무지출일"></span>
-                        <span class="badge bg-success">수입: <span id="monthIncome">0</span></span>
-                        <span class="badge bg-danger">지출: <span id="monthExpense">0</span></span>
-                    </div>
-                </div>
-                <!-- 예산 바 -->
-                <div class="mb-4">
-                    <div class="d-flex justify-content-between small mb-1">
-                        <span id="budgetStatusText" class="fw-bold text-secondary">수입 내역을 입력하면 자동으로 예산이 설정돼요</span>
-                        <span class="text-muted" style="font-size:0.8em;">이달 수입 기준 자동</span>
-                    </div>
-                    <div class="progress" style="height: 20px;">
-                        <div id="budgetProgressBar" class="progress-bar bg-info" role="progressbar" style="width: 0%"></div>
-                    </div>
-                </div>
-
-                <!-- 간단한 달력 그리드 -->
-                <div id="calendarGrid" class="calendar-grid mb-4 text-center">
-                    <!-- 자바스크립트로 채워짐 -->
-                </div>
-                
-                <!-- 리스트 -->
-                <table class="table table-hover">
-                    <thead>
-                        <tr>
-                            <th>날짜</th>
-                            <th>분류</th>
-                            <th>내용</th>
-                            <th class="text-end">금액</th>
-                            <th></th>
-                        </tr>
-                    </thead>
-                    <tbody id="transactionList">
-                        <!-- 데이터 들어오는 곳 -->
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
+        </section>
+    </main>
 </div>
+<div id="notice" role="status" hidden><span></span><button type="button" hidden>실행 취소</button></div>
 
 <!-- 파일 불러오기를 위한 숨겨진 input -->
 <input type="file" id="importFile" style="display: none;" onchange="importData(this)">
@@ -812,43 +672,34 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-                <div class="row g-2 mb-3">
-                    <div class="col-4">
-                        <select class="form-select" id="newAccountDetailType" style="display:none;">
-                            <option value="asset">투자형</option>
+                <form id="accountEditor" class="owner-only mb-4">
+                    <label id="accountTypeField">계좌 유형
+                        <select class="form-select" id="newAccountDetailType">
+                            <option value="asset">투자 자산</option>
                             <option value="deposit">예수금</option>
                         </select>
-                    </div>
-                    <div class="col-8">
-                        <input type="text" id="newAccountName" class="form-control" placeholder="계좌 이름 (예: 삼성전자, 업비트)">
-                    </div>
-                    <div class="col-12">
-                        <div class="asset-ticker-row" style="display:flex; flex-wrap:nowrap; gap:8px; width:100%;">
-                            <div class="asset-ticker-field" style="flex:1 1 0; min-width:0;">
-                                <input type="number" id="newAccountBalance" class="form-control" placeholder="현재 총 평가금(잔액)">
-                            </div>
-                            <div class="asset-ticker-field" style="flex:1 1 0; min-width:0;">
-                                <input type="text" id="newAccountTicker" class="form-control" placeholder="티커 (예: AAPL, 005930.KS)">
-                            </div>
-                            <div class="asset-ticker-button" style="flex:0 0 120px; min-width:120px;">
-                                <button class="btn btn-outline-secondary" type="button" onclick="searchTickerForNewAccount()">찾기</button>
-                            </div>
+                    </label>
+                    <label>계좌 이름<input class="form-control" id="newAccountName" placeholder="계좌명 또는 종목명" required></label>
+                    <label>잔액 또는 평가액 (원)<input type="number" class="form-control" id="newAccountBalance" placeholder="0" required></label>
+                    <div id="tickerFields">
+                        <label for="newAccountTicker">종목명 또는 티커</label>
+                        <div class="input-group mb-2">
+                            <input id="newAccountTicker" class="form-control" placeholder="삼성전자, AAPL">
+                            <button class="btn btn-secondary" type="button" onclick="searchTickerForNewAccount()">찾기</button>
+                        </div>
+                        <div class="account-pair">
+                            <label>평균 매입가 (원)<input type="number" min="0" step="any" class="form-control" id="newAccountAvgPrice"></label>
+                            <label>보유 수량<input type="number" min="0" step="any" class="form-control" id="newAccountQuantity"></label>
                         </div>
                     </div>
-                    <!-- 숨겨진 상세 입력 필드 -->
-                    <div class="col-6"><input type="number" id="newAccountAvgPrice" class="form-control" placeholder="평단가 (선택)" style="display:none;"></div>
-                    <div class="col-6"><input type="number" id="newAccountQuantity" class="form-control" placeholder="보유 수량 (선택)" style="display:none;"></div>
-                    
-                    <div class="col-12 mt-2">
-                        <button class="btn btn-primary w-100 owner-only" onclick="addAccount()">➕ 계좌 추가하기</button>
+                    <div class="editor-buttons">
+                        <button class="btn btn-secondary" type="button" id="cancelAccount" hidden>수정 취소</button>
+                        <button class="btn btn-primary" id="saveAccount">계좌 추가</button>
                     </div>
-                </div>
+                </form>
                 <ul class="list-group" id="accountListGroup">
                     <!-- 계좌 리스트 -->
                 </ul>
-                <div class="mt-3 text-end">
-                    <small class="text-muted">* 잔액을 수정하려면 삭제 후 다시 추가하거나, 수입/지출로 조정하세요.</small>
-                </div>
                 <div class="mt-2 text-muted small bg-light p-2 rounded">
                     <strong>💡 시세 연동 팁:</strong><br>
                     - <b>미국 주식:</b> AAPL, NVDA, MSFT 등 티커<br>
@@ -875,7 +726,8 @@
 
                 <h6 class="fw-bold text-info mb-2">💸 수입 / 지출 기록</h6>
                 <ul class="mb-3">
-                    <li>상단 입력폼에서 <strong>날짜 · 유형 · 카테고리 · 금액 · 메모</strong>를 입력 후 추가하면 기록돼요.</li>
+                    <li>빠른 입력에 <strong>점심 9500</strong>처럼 한 줄에 한 건씩 쓰고 저장하세요. 1~31만 쓰면 날짜가 바뀌어요. PC에서는 Enter로 저장하고 Shift + Enter로 줄을 바꿔요.</li>
+                    <li><strong>+월급 3000000</strong>은 수입이에요. 최근 기록에서 추천한 분류를 확인하고 직접 바꿀 수 있어요.</li>
                     <li>유형을 <strong>수입</strong>으로 선택하면 이달 총수입에 합산되고, 예산이 자동 계산돼요.</li>
                     <li>기록된 내역을 클릭하면 수정 모드로 진입해요. 수정 후 저장하거나 취소 가능해요.</li>
                 </ul>
@@ -894,15 +746,15 @@
                     <li>단, <strong>총 지출 누적</strong> 선에는 포함돼요.</li>
                 </ul>
 
-                <h6 class="fw-bold text-success mb-2">📈 투자 기록</h6>
+                <h6 class="fw-bold text-success mb-2">투자 기록</h6>
                 <ul class="mb-3">
-                    <li>투자 매수/매도는 상단 <strong>주식/투자 자산</strong> 카드를 클릭해서 계좌 관리 창에서 직접 수정해요.</li>
-                    <li>내역 입력의 ⚙️ 카테고리 관리에서 투자·적금을 <strong>자산 이동</strong>으로 설정하면 저축률 계산에서 빠져요. 월수입 배분 잔액 제외 여부는 거래마다 따로 선택해요.</li>
+                    <li>투자 매수/매도는 자산 탭의 <strong>주식/투자 자산</strong> 카드를 클릭해서 계좌 관리 창에서 직접 수정해요.</li>
+                    <li>저축률 설정에서 투자·적금을 <strong>자산 이동</strong>으로 설정하면 저축률 계산에서 빠져요. 월수입 배분 잔액 제외 여부는 거래마다 따로 선택해요.</li>
                 </ul>
 
-                <h6 class="fw-bold text-danger mb-2">🔄 고정지출 관리</h6>
+                <h6 class="fw-bold text-danger mb-2">고정지출 관리</h6>
                 <ul class="mb-3">
-                    <li>매달 반복되는 지출(통신비·넷플릭스 등)을 <strong>고정지출 관리</strong>에 등록해두면, 매달 해당 날짜에 자동으로 기록 여부를 물어봐요.</li>
+                    <li>매달 반복되는 지출(통신비·넷플릭스 등)을 <strong>고정지출 관리</strong>에 등록해두면, 고정 지출 관리에서 선택한 달에 빠진 내역만 추가할 수 있어요.</li>
                     <li>설명, 금액, 매월 결제일을 입력해서 등록하세요.</li>
                 </ul>
 
@@ -913,7 +765,7 @@
                     <li>현재 날짜 이후 구간은 데이터가 없어서 점이 표시되지 않아요 (정상이에요).</li>
                 </ul>
 
-                <h6 class="fw-bold mb-2" style="color:#1B4332;">🏦 자산 관리</h6>
+                <h6 class="fw-bold mb-2" style="color:#1B4332;">자산 관리</h6>
                 <ul class="mb-3">
                     <li><strong>주식/투자 자산</strong>, <strong>예적금 자산</strong> 카드를 클릭하면 각 계좌를 직접 관리할 수 있어요.</li>
                     <li>시세 업데이트 버튼으로 주식·금 시세를 실시간 반영해요.</li>
@@ -938,7 +790,7 @@
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">🔄 고정 지출 관리</h5>
+                <h5 class="modal-title">고정 지출 관리</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
@@ -946,7 +798,7 @@
                 <div class="input-group mb-3">
                     <input type="text" id="fixedDesc" class="form-control" placeholder="내용 (예: 넷플릭스)">
                     <input type="number" id="fixedAmount" class="form-control" placeholder="금액">
-                    <input type="number" id="fixedDay" class="form-control" placeholder="일(Day)" style="max-width: 80px;">
+                    <input type="number" min="1" max="31" id="fixedDay" class="form-control" placeholder="일(Day)" style="max-width: 80px;">
                     <button class="btn btn-primary owner-only" onclick="addFixedExpense()">추가</button>
                 </div>
                 <ul class="list-group mb-3" id="fixedExpenseList">
@@ -954,7 +806,7 @@
                 </ul>
                 <hr>
                 <div class="d-grid">
-                    <button class="btn btn-success owner-only" onclick="applyFixedExpensesToCurrentMonth()">👇 이번 달에 고정 지출 일괄 등록하기</button>
+                    <button class="btn btn-success owner-only" onclick="applyFixedExpensesToCurrentMonth()">선택한 달에 빠진 내역만 추가</button>
                 </div>
             </div>
         </div>
@@ -966,7 +818,7 @@
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">📝 월간 리포트</h5>
+                <h5 class="modal-title">월간 리포트</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
@@ -987,7 +839,7 @@
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">📈 총 자산 변동 리포트 (올해)</h5>
+                <h5 class="modal-title">총 자산 변동 리포트 (올해)</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
@@ -1035,10 +887,10 @@
 </div>
 
 <!-- 스크립트 로드 -->
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"></script>
 <!-- GitHub Pages가 max-age=600으로 내려주므로, sync.js를 고치면 v를 올려야
      index.html만 새 버전이고 sync.js는 캐시된 옛 버전인 상태를 막을 수 있다. -->
-<script src="sync.js?v=2"></script>
+<script src="sync.js?v=3"></script>
 <script>
     // 1. 데이터 관리 (LocalStorage 사용)
     let transactions = JSON.parse(localStorage.getItem('couple_account_book')) || [];
@@ -1069,59 +921,8 @@
         return saved;
     }
     
-    // 초기 실행
-    document.addEventListener('DOMContentLoaded', async () => {
-        // 기존 데이터 마이그레이션 (단순 금액 -> 계좌 시스템)
-        const oldStock = parseInt(localStorage.getItem('couple_stock_asset'));
-        const oldSavings = parseInt(localStorage.getItem('couple_savings_asset'));
-        
-        if (accounts.length === 0 && (oldStock || oldSavings)) {
-            if (oldStock) accounts.push({ id: Date.now(), name: '기본 주식/투자', type: 'stock', balance: oldStock });
-            if (oldSavings) accounts.push({ id: Date.now() + 1, name: '기본 예적금', type: 'savings', balance: oldSavings });
-            saveAccounts();
-            // 기존 키 삭제 (혼동 방지)
-            localStorage.removeItem('couple_stock_asset');
-            localStorage.removeItem('couple_savings_asset');
-        }
-
-        document.getElementById('date').valueAsDate = new Date(); // 입력 폼은 오늘 날짜로
-        
-        const today = new Date();
-        document.getElementById('saveAssetMonth').value = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
-
-        try {
-            const book = await fetchOwnBook();
-            transactions = book.transactions;
-            accounts = book.settings.accounts;
-            categories = book.settings.categories;
-            categoryRoles = book.settings.categoryRoles || {};
-            localStorage.setItem('couple_category_roles', JSON.stringify(categoryRoles));
-            monthlyBudgets = book.settings.monthlyBudgets;
-            fixedExpenses = book.settings.fixedExpenses;
-            monthlyGoals = book.settings.monthlyGoals;
-            monthlyAssetsData = book.settings.monthlyAssetsData;
-            annualSavingsGoals = book.settings.annualSavingsGoals || {};
-            appTitle = book.settings.title;
-            ownBookLoaded = true;
-            setupPartnerTabUI();
-        } catch (err) {
-            alert('온라인 데이터를 불러오지 못했습니다. 인터넷 연결을 확인해주세요.\n' + err.message);
-        }
-
-        updateTitleUI();
-        updateAccountSwitchUI();
-        renderCategoryOptions();
-        const lastPriceUpdate = localStorage.getItem('budget_last_price_update');
-        if (lastPriceUpdate) {
-            document.getElementById('priceUpdateStatus').innerText = `최근 업데이트: ${lastPriceUpdate}`;
-        }
-        renderAll();
-        const requestedMonth = new URLSearchParams(location.search).get('savings');
-        if (requestedMonth && ownBookLoaded) openCategoryModal(requestedMonth);
-    });
-
     function updateTitleUI() {
-        document.getElementById('appTitle').innerHTML = `📒 ${appTitle}`;
+        document.getElementById('appTitle').textContent = appTitle;
     }
 
     function editTitle() {
@@ -1129,7 +930,7 @@
             alert("상대방의 가계부는 이름을 변경할 수 없습니다.");
             return;
         }
-        const newTitle = prompt("가계부 이름을 입력해주세요 (예: 철수의 가계부):", appTitle);
+        const newTitle = prompt("가계부 이름을 입력해 주세요.", appTitle);
         if (newTitle) {
             appTitle = newTitle;
             saveTitle();
@@ -1139,8 +940,8 @@
 
     function updateGoalUI() {
         const key = getMonthKey(currentDate);
-        const currentGoal = monthlyGoals[key] || '이번 달 목표를 설정해보세요! ✨';
-        document.getElementById('coupleGoalDisplay').innerText = `🎯 ${currentDate.getMonth() + 1}월 목표: ${currentGoal}`;
+        const currentGoal = monthlyGoals[key] || '미설정';
+        document.getElementById('coupleGoalDisplay').innerText = `${currentDate.getMonth() + 1}월 목표: ${currentGoal}`;
     }
 
     function editGoal() {
@@ -1168,6 +969,7 @@
         const currentTotalAsset = stockAsset + savingsAsset;
 
         // 로컬 스토리지에 데이터 저장
+        if (monthlyAssetsData[monthVal] !== undefined && !confirm(monthVal + ' 자산 기록을 현재 잔액으로 바꿀까요?')) return;
         monthlyAssetsData[monthVal] = currentTotalAsset;
         saveMonthlyAssets();
 
@@ -1247,6 +1049,7 @@
         if (!listEl) return;
 
         const records = Object.entries(monthlyAssetsData)
+            .filter(([key]) => /^\d{4}-\d{2}$/.test(key))
             .sort(([a], [b]) => b.localeCompare(a));
 
         if (records.length === 0) {
@@ -1263,13 +1066,6 @@
                 <button class="btn btn-outline-danger btn-sm owner-only" onclick="deleteMonthlyAssetRecord('${monthKey}')">삭제</button>
             </div>
         `).join('');
-    }
-
-    // 월 이동 기능
-    function changeMonth(offset) {
-        currentDate.setMonth(currentDate.getMonth() + offset);
-        selectedDate = null; // 월 이동 시 선택 해제
-        renderAll();
     }
 
     function getMonthKey(date) {
@@ -1316,63 +1112,41 @@
     const accountManagerModal = new bootstrap.Modal(document.getElementById('accountManagerModal'));
     let currentAccountType = 'stock'; // 'stock' or 'savings'
 
+    const accountEditor = document.getElementById('accountEditor');
+    let accountBeingEdited = null;
+
     function openAccountManager(type) {
         currentAccountType = type;
-        document.getElementById('accountManagerTitle').innerText = type === 'stock' ? '📈 주식/투자 계좌 관리' : '🏦 예적금 계좌 관리';
-        
-        // 상세 구분 선택 박스 표시 여부 (주식/투자 탭일 때만 예수금/자산 구분)
-        const detailSelect = document.getElementById('newAccountDetailType');
-        const nameInput = document.getElementById('newAccountName');
-        const balanceInput = document.getElementById('newAccountBalance');
-        const tickerInput = document.getElementById('newAccountTicker');
-        const avgInput = document.getElementById('newAccountAvgPrice');
-        const qtyInput = document.getElementById('newAccountQuantity');
-
-        if (type === 'stock') {
-            // 주식 모드 UI 설정
-            detailSelect.parentElement.style.display = 'block';
-            detailSelect.style.display = 'block';
-            nameInput.parentElement.className = 'col-8';
-            balanceInput.parentElement.className = 'col-6';
-            balanceInput.placeholder = '현재 총 평가금(잔액)';
-            tickerInput.parentElement.style.display = 'block';
-
-            // 수정: 창을 열 때 현재 선택된 타입(투자형)에 맞춰 입력 필드 표시 상태 동기화
-            if (detailSelect.value === 'asset') {
-                avgInput.style.display = 'block';
-                qtyInput.style.display = 'block';
-            } else {
-                avgInput.style.display = 'none';
-                qtyInput.style.display = 'none';
-            }
-        } else {
-            // 예적금 모드 UI 설정 (심플하게)
-            detailSelect.parentElement.style.display = 'none';
-            detailSelect.style.display = 'none';
-            nameInput.parentElement.className = 'col-12';
-            balanceInput.parentElement.className = 'col-12';
-            balanceInput.placeholder = '현재 자산(잔액)';
-            tickerInput.parentElement.style.display = 'none';
-            avgInput.style.display = 'none';
-            qtyInput.style.display = 'none';
-        }
-
+        byId('accountManagerTitle').textContent = type === 'stock' ? '주식/투자 계좌 관리' : '예적금 계좌 관리';
+        byId('accountTypeField').hidden = type !== 'stock';
+        fillAccountEditor();
         renderAccountList();
         accountManagerModal.show();
     }
 
-    // 상세 타입 변경 시 입력창 토글
-    document.getElementById('newAccountDetailType').addEventListener('change', function() {
-        const avgInput = document.getElementById('newAccountAvgPrice');
-        const qtyInput = document.getElementById('newAccountQuantity');
-        if (this.value === 'asset') {
-            avgInput.style.display = 'block';
-            qtyInput.style.display = 'block';
-        } else {
-            avgInput.style.display = 'none';
-            qtyInput.style.display = 'none';
+    function updateTickerFields() {
+        byId('tickerFields').hidden = currentAccountType !== 'stock' || byId('newAccountDetailType').value !== 'asset';
+    }
+
+    function fillAccountEditor(account = null) {
+        accountBeingEdited = account;
+        byId('newAccountName').value = account?.name || '';
+        byId('newAccountDetailType').value = account?.detailType || 'asset';
+        byId('newAccountBalance').value = account?.balance ?? '';
+        byId('newAccountTicker').value = account?.ticker || '';
+        byId('newAccountAvgPrice').value = account?.avgPrice ?? '';
+        byId('newAccountQuantity').value = account?.quantity ?? '';
+        byId('cancelAccount').hidden = !account;
+        byId('saveAccount').textContent = account ? '변경 사항 저장' : '계좌 추가';
+        updateTickerFields();
+        if (account) {
+            accountEditor.scrollIntoView({ block: 'start' });
+            byId('newAccountBalance').select();
         }
-    });
+    }
+
+    document.getElementById('newAccountDetailType').onchange = updateTickerFields;
+    document.getElementById('cancelAccount').onclick = () => fillAccountEditor();
 
     function renderAccountList() {
         const list = document.getElementById('accountListGroup');
@@ -1383,7 +1157,7 @@
             // 시세 연동 버튼 (티커가 있을 경우)
             let syncBtn = '';
             if (acc.ticker) {
-                syncBtn = `<button class="btn btn-sm btn-outline-success me-1 owner-only" onclick="fetchAndApplyPrice(${acc.id})" title="현재 시세로 업데이트">🔄 시세 적용</button>`;
+                syncBtn = `<button class="btn btn-sm btn-outline-success me-1 owner-only" onclick="fetchAndApplyPrice(${Number(acc.id)})" title="현재 시세로 업데이트">시세 적용</button>`;
             }
 
             // 상세 타입 뱃지
@@ -1394,7 +1168,7 @@
             // 평단가/수량 정보 표시
             let detailInfo = '';
             if (acc.quantity > 0) {
-                detailInfo = `<br><small class="text-success" style="font-size: 0.75em;">${acc.quantity}주 / 평단 ${parseInt(acc.avgPrice || 0).toLocaleString()}원</small>`;
+                detailInfo = `<br><small class="text-success" style="font-size: 0.75em;">${Number(acc.quantity)}주 / 평단 ${parseInt(acc.avgPrice || 0).toLocaleString()}원</small>`;
             }
             const avgPrice = parseFloat(acc.avgPrice) || 0;
             const quantity = parseFloat(acc.quantity) || 0;
@@ -1414,54 +1188,65 @@
             list.innerHTML += `
                 <li class="list-group-item d-flex justify-content-between align-items-center account-list-item">
                     <div>
-                        <strong>${acc.name}</strong>
+                        <strong>${escapeText(acc.name)}</strong>
                         ${badge}
-                        ${acc.ticker ? `<span class="badge bg-light text-dark border ms-1">${acc.ticker}</span>` : ''}
-                        <br><small class="text-muted">${acc.balance.toLocaleString()}원</small>
+                        ${acc.ticker ? `<span class="badge bg-light text-dark border ms-1">${escapeText(acc.ticker)}</span>` : ''}
+                        <br><small class="text-muted">${Number(acc.balance).toLocaleString()}원</small>
                         ${detailInfo}
                     </div>
                     <div class="account-actions">
                         ${syncBtn}
-                        <button class="btn btn-sm btn-outline-secondary owner-only" onclick="editAccountInfo(${acc.id})">정보 수정</button>
-                        <button class="btn btn-sm btn-outline-primary owner-only" onclick="editAccount(${acc.id})">${acc.type === 'stock' ? '평가액 수정' : '금액 수정'}</button>
-                        <button class="btn btn-sm btn-outline-danger owner-only" onclick="deleteAccount(${acc.id})">삭제</button>
+                        <button class="btn btn-sm btn-outline-primary owner-only" onclick="fillAccountEditor(accounts[${accounts.indexOf(acc)}])">계좌 수정</button>
+                        <button class="btn btn-sm btn-outline-danger owner-only" onclick="deleteAccount(${Number(acc.id)})">삭제</button>
                     </div>
                 </li>
             `;
         });
     }
 
-    function addAccount() {
-        const name = document.getElementById('newAccountName').value;
-        const balance = parseInt(document.getElementById('newAccountBalance').value) || 0;
-        const ticker = document.getElementById('newAccountTicker').value.trim();
-        const detailType = document.getElementById('newAccountDetailType').value;
-        const avgPrice = parseInt(document.getElementById('newAccountAvgPrice').value) || 0;
-        const quantity = parseFloat(document.getElementById('newAccountQuantity').value) || 0;
-        
-        if (name) {
-            accounts.push({
-                id: Date.now(),
-                name: name,
-                type: currentAccountType,
-                balance: balance,
-                ticker: ticker, // 시세 연동용 ID
-                detailType: currentAccountType === 'stock' ? detailType : null, // 상세 구분
-                quantity: quantity, 
-                avgPrice: avgPrice
-            });
-            saveAccounts();
-            renderAccountList();
-            renderAll(); // 상단 카드 업데이트
-            document.getElementById('newAccountName').value = '';
-            document.getElementById('newAccountBalance').value = '';
-            document.getElementById('newAccountAvgPrice').value = '';
-            document.getElementById('newAccountQuantity').value = '';
-            document.getElementById('newAccountTicker').value = '';
-        } else {
-            alert("계좌 이름을 입력해주세요.");
+    accountEditor.onsubmit = async event => {
+        event.preventDefault();
+        if (currentBookTab !== 'mine') return;
+        const name = byId('newAccountName').value.trim();
+        if (!name) return byId('newAccountName').focus();
+        const isAsset = !byId('tickerFields').hidden;
+        const ticker = isAsset ? normalizeTicker(byId('newAccountTicker').value) : '';
+        const next = {
+            ...accountBeingEdited,
+            id: accountBeingEdited?.id ?? Date.now(),
+            type: currentAccountType,
+            detailType: currentAccountType === 'stock' ? byId('newAccountDetailType').value : null,
+            name, ticker,
+            balance: Number(byId('newAccountBalance').value),
+            quantity: isAsset ? Number(byId('newAccountQuantity').value) : 0,
+            avgPrice: isAsset ? Number(byId('newAccountAvgPrice').value) : 0
+        };
+        if (accountBeingEdited && (ticker !== accountBeingEdited.ticker ||
+            next.balance !== accountBeingEdited.balance || next.quantity !== accountBeingEdited.quantity)) {
+            delete next.lastPrice;
+            delete next.lastKrwPrice;
+            delete next.lastPriceAt;
         }
-    }
+        const updated = accountBeingEdited ? accounts.map(a => a === accountBeingEdited ? next : a) : [...accounts, next];
+        const modal = byId('accountManagerModal');
+        modal.inert = true;
+        const keepOpen = e => e.preventDefault();
+        modal.addEventListener('hide.bs.modal', keepOpen);
+        try {
+            await queueSettings({ ...getSettingsSnapshot(), accounts: updated });
+            accounts = updated;
+            localStorage.setItem('couple_accounts', JSON.stringify(accounts));
+            fillAccountEditor();
+            renderAccountList();
+            renderAll();
+            notify('계좌를 저장했어요.');
+        } catch (error) {
+            notify('계좌 저장 실패 · ' + error.message);
+        } finally {
+            modal.inert = false;
+            modal.removeEventListener('hide.bs.modal', keepOpen);
+        }
+    };
 
     async function searchTicker(query) {
         const apiUrl = getPriceApiUrl();
@@ -1518,103 +1303,6 @@
         const query = tickerInput.value.trim() || nameInput.value.trim();
         const ticker = await chooseTicker(query);
         if (ticker) tickerInput.value = ticker;
-    }
-
-    async function editAccountInfo(id) {
-        const acc = accounts.find(a => a.id === id);
-        if (!acc) return;
-
-        const newName = prompt("계좌 이름을 입력하세요:", acc.name || "");
-        if (newName === null) return;
-
-        let newTicker = acc.ticker || "";
-        if (acc.type === 'stock' && acc.detailType !== 'deposit') {
-            const currentTickerText = newTicker ? `\n현재 티커: ${newTicker}\n변경하지 않으려면 빈칸으로 두세요.` : '';
-            const tickerInput = prompt(`시세 연동 티커를 입력하세요.\n예: AAPL, 005930.KS, KRX-GOLD\n종목명으로 검색하려면 이름을 입력하세요.${currentTickerText}`, "");
-            if (tickerInput === null) return;
-
-            newTicker = tickerInput.trim() ? normalizeTicker(tickerInput) : newTicker;
-            const directTickerPattern = /^[A-Z0-9.-]+$/.test(newTicker);
-            if (!newTicker || !directTickerPattern) {
-                const foundTicker = await chooseTicker(newTicker || newName);
-                if (foundTicker) newTicker = foundTicker;
-            }
-        }
-
-        let newQty = acc.quantity || 0;
-        let newAvg = acc.avgPrice || 0;
-        let newBalance = acc.balance || 0;
-
-        if (acc.type === 'stock') {
-            const qtyInput = prompt("보유 수량을 입력하세요:", newQty);
-            if (qtyInput === null) return;
-            newQty = parseFloat(qtyInput) || 0;
-
-            const avgInput = prompt("평균 매입 단가(평단)를 입력하세요:", newAvg);
-            if (avgInput === null) return;
-            newAvg = parseInt(avgInput) || 0;
-        }
-
-        const balanceInput = prompt(acc.type === 'stock' ? "현재 평가액을 입력하세요:" : "현재 잔액을 입력하세요:", newBalance);
-        if (balanceInput === null) return;
-        newBalance = parseInt(balanceInput) || 0;
-
-        acc.name = newName.trim() || acc.name;
-        acc.ticker = newTicker;
-        acc.quantity = newQty;
-        acc.avgPrice = newAvg;
-        acc.balance = newBalance;
-
-        saveAccounts();
-        renderAccountList();
-        renderAll();
-        alert("계좌 정보가 수정되었습니다.");
-    }
-
-    function editAccount(id) {
-        const acc = accounts.find(a => a.id === id);
-        if (acc) {
-            let newQty = acc.quantity || 0;
-            let newAvg = acc.avgPrice || 0;
-            let newBalance = acc.balance;
-
-            if (acc.type === 'stock') {
-                // 주식: 수량 -> 평단가 -> 평가액 순서로 입력
-                const qtyInput = prompt(`'${acc.name}'의 보유 수량을 입력하세요:`, acc.quantity || 0);
-                if (qtyInput === null) return;
-                newQty = parseFloat(qtyInput);
-
-                const avgInput = prompt(`'${acc.name}'의 평균 매입 단가(평단)를 입력하세요:`, acc.avgPrice || 0);
-                if (avgInput === null) return;
-                newAvg = parseInt(avgInput);
-
-                const defaultBalance = parseInt(newQty * newAvg) || acc.balance;
-                const balanceInput = prompt(`'${acc.name}'의 현재 총 평가 금액(시세)을 입력하세요:`, defaultBalance);
-                if (balanceInput === null) return;
-                newBalance = parseInt(balanceInput);
-            } else {
-                // 예적금: 단순히 잔액만 입력
-                const balanceInput = prompt(`'${acc.name}'의 현재 잔액(금액)을 입력하세요:`, acc.balance);
-                if (balanceInput === null) return;
-                newBalance = parseInt(balanceInput);
-            }
-
-            if (!isNaN(newQty) && !isNaN(newAvg) && !isNaN(newBalance)) {
-                const diff = newBalance - acc.balance;
-                
-                acc.quantity = newQty;
-                acc.avgPrice = newAvg;
-                acc.balance = newBalance;
-
-                saveAccounts();
-
-                renderAccountList();
-                renderAll();
-                alert("수정되었습니다.");
-            } else {
-                alert("숫자를 올바르게 입력해주세요.");
-            }
-        }
     }
 
     // 종목명 별칭과 거래소 접미사 해석은 워커가 KIS 종목 마스터를 보고 처리한다.
@@ -1710,6 +1398,7 @@
             if (status) status.innerText = '시세 업데이트 중...';
 
             const quotes = await fetchPriceQuotes(activeTargets.map(a => a.ticker));
+            if (currentBookTab !== 'mine' || !activeTargets.every(acc => accounts.includes(acc))) return;
             let updatedCount = 0;
             let totalDiff = 0;
             const failed = [];
@@ -1784,6 +1473,7 @@
                 return;
             }
 
+            if (currentBookTab !== 'mine' || !accounts.includes(acc)) return;
             const result = applyQuoteToAccount(acc, quote);
             saveAccounts();
             renderAccountList();
@@ -1798,6 +1488,7 @@
 
     function deleteAccount(id) {
         if (confirm("계좌를 삭제하시겠습니까? (연동된 내역은 유지되지만 자산 합계에서는 빠집니다)")) {
+            if (accountBeingEdited?.id === id) fillAccountEditor();
             accounts = accounts.filter(a => a.id !== id);
             saveAccounts();
             renderAccountList();
@@ -1953,7 +1644,7 @@
         const preventClose = event => event.preventDefault();
         modal.addEventListener('hide.bs.modal', preventClose);
         try {
-            await pushSettings({ ...getSettingsSnapshot(), categories: draftCategories, categoryRoles: nextRoles });
+            await queueSettings({ ...getSettingsSnapshot(), categories: draftCategories, categoryRoles: nextRoles });
         } catch (error) {
             status.textContent = '저장 실패 · ' + error.message;
             return;
@@ -1982,7 +1673,7 @@
         fixedExpenses.forEach((item, index) => {
             list.innerHTML += `
                 <li class="list-group-item d-flex justify-content-between align-items-center">
-                    <span>Run <b>${item.day}일</b>: ${item.desc} (${item.amount.toLocaleString()}원)</span>
+                    <span><b>${item.day}일</b>: ${escapeText(item.desc)} (${item.amount.toLocaleString()}원)</span>
                     <button class="btn btn-sm btn-outline-danger owner-only" onclick="deleteFixedExpense(${index})">삭제</button>
                 </li>
             `;
@@ -1994,7 +1685,7 @@
         const amount = parseInt(document.getElementById('fixedAmount').value);
         const day = parseInt(document.getElementById('fixedDay').value);
 
-        if (desc && amount && day) {
+        if (desc.trim() && amount > 0 && day >= 1 && day <= 31) {
             fixedExpenses.push({ desc, amount, day });
             saveFixedExpenses();
             renderFixedExpenseList();
@@ -2013,138 +1704,13 @@
         renderFixedExpenseList();
     }
 
-    function applyFixedExpensesToCurrentMonth() {
-        if (confirm("이번 달 내역에 고정 지출을 모두 추가하시겠습니까?")) {
-            // '고정' 카테고리가 없으면 리스트에 자동 추가
-            if (!categories.includes('고정')) {
-                categories.push('고정');
-                saveCategories();
-                renderCategoryOptions();
-            }
-
-            const year = currentDate.getFullYear();
-            const month = String(currentDate.getMonth() + 1).padStart(2, '0');
-            
-            fixedExpenses.forEach(item => {
-                const day = String(item.day).padStart(2, '0');
-                const newFixedTransaction = {
-                    id: Date.now() + Math.random(), // 유니크 ID 생성
-                    date: `${year}-${month}-${day}`,
-                    type: 'expense',
-                    category: '고정', // 수정: 고정 지출은 '고정' 카테고리로 분류
-                    amount: item.amount,
-                    desc: `[고정] ${item.desc}`
-                };
-                transactions.push(newFixedTransaction);
-                pushNewTransaction(newFixedTransaction).catch(err => alert('서버 저장에 실패했습니다. 다시 시도해주세요.\n' + err.message));
-            });
-            saveData();
-            renderAll();
-            fixedExpenseModal.hide();
-            alert("추가되었습니다!");
-        }
-    }
-
-    // 입력 폼 계좌 선택 토글
-    function toggleAccountSelect() {
-        const assetType = document.querySelector('input[name="assetType"]:checked').value;
-        const wrapper = document.getElementById('accountSelectWrapper');
-        const select = document.getElementById('targetAccount');
-        
-        if (assetType === 'none') {
-            wrapper.style.display = 'none';
-        } else {
-            wrapper.style.display = 'block';
-            select.innerHTML = '';
-            const filtered = accounts.filter(a => a.type === assetType);
-            if (filtered.length === 0) select.innerHTML = '<option value="">등록된 계좌 없음 (상단 카드 눌러서 추가)</option>';
-            filtered.forEach(acc => {
-                select.innerHTML += `<option value="${acc.id}">${acc.name} (현재: ${acc.balance.toLocaleString()}원)</option>`;
-            });
-        }
-    }
-
-    function updateExcludeArea() {
-        const type = document.getElementById('type').value;
-        document.getElementById('excludeBudgetArea').style.display = type === 'expense' ? 'block' : 'none';
-    }
-
-    document.getElementById('type').addEventListener('change', updateExcludeArea);
-
-    // 2. 폼 제출 처리
-    document.getElementById('accountForm').addEventListener('submit', (e) => {
-        e.preventDefault();
-        
-        const category = document.getElementById('category').value;
-        const type = document.getElementById('type').value;
-        const amount = parseInt(document.getElementById('amount').value);
-        const desc = document.getElementById('desc').value;
-        
-        // 수정 모드일 경우: 기존 내역 삭제 (자산 롤백) 후 새로 등록
-        if (editingId) {
-            deleteItem(editingId);
-        }
-
-        // 일반 지출/수입 로직
-        const excludeFromBudget = type === 'expense' && document.getElementById('excludeFromBudget').checked;
-
-        const newTransaction = {
-            id: Date.now(),
-            date: document.getElementById('date').value,
-            type: type,
-            category: document.getElementById('category').value,
-            amount: amount,
-            desc: desc,
-            excludeFromBudget: excludeFromBudget
-        };
-
-        // 실제 "지출: N원" 배지는 차트를 지나야 나오는 아래쪽에 있어 저장 직후엔
-        // 화면 밖이라 안 보인다. 버튼 바로 아래의 미니 표시(saveBtnExpensePreview)를
-        // 굴려서, 스크롤하지 않아도 "기록됐다"는 확인이 바로 보이게 한다.
-        const expensePreviewEl = document.getElementById('saveBtnExpensePreview');
-        const prevExpenseValue = expensePreviewEl ? (parseInt(expensePreviewEl.textContent.replace(/[^\d-]/g, ''), 10) || 0) : 0;
-
-        transactions.push(newTransaction);
-        saveData();
-        pushNewTransaction(newTransaction).catch(err => alert('서버 저장에 실패했습니다. 다시 시도해주세요.\n' + err.message));
-        highlightTransactionId = newTransaction.id;
-        renderAll();
-
-        if (editingId) {
-            cancelEdit();
-            alert("수정되었습니다.");
-        } else {
-            e.target.reset();
-            document.getElementById('date').valueAsDate = new Date();
-            document.getElementById('excludeFromBudget').checked = false;
-
-            // 다른 달 날짜로 저장해 이번 달 지출이 그대로면 애니메이션 없이
-            // 바로 새 값이 보인다 (아래 함수가 값이 같으면 굴리지 않음).
-            if (expensePreviewEl) {
-                const newExpenseValue = parseInt(expensePreviewEl.textContent.replace(/[^\d-]/g, ''), 10) || 0;
-                animateNumberRoll(expensePreviewEl, prevExpenseValue, newExpenseValue, '원');
-            }
-        }
-    });
-
-    function animateNumberRoll(el, from, to, suffix) {
-        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (from === to || reduceMotion) { el.textContent = to.toLocaleString() + suffix; return; }
-        const duration = 550;
-        const startTime = performance.now();
-        function step(now) {
-            const t = Math.min(1, (now - startTime) / duration);
-            const eased = 1 - Math.pow(1 - t, 3);
-            const value = Math.round(from + (to - from) * eased);
-            el.textContent = value.toLocaleString() + suffix;
-            if (t < 1) requestAnimationFrame(step);
-        }
-        requestAnimationFrame(step);
-    }
-
     // 데이터 저장
     function saveData() {
-        localStorage.setItem('couple_account_book', JSON.stringify(transactions));
+        try {
+            localStorage.setItem('couple_account_book', JSON.stringify(transactions));
+        } catch {
+            entryError('서버 저장은 완료됐지만 기기 저장 공간이 부족해요.');
+        }
     }
 
     function getSettingsSnapshot() {
@@ -2162,7 +1728,7 @@
     }
 
     function saveSettingsToServer() {
-        pushSettings(getSettingsSnapshot()).catch(err => alert('서버 저장에 실패했습니다. 다시 시도해주세요.\n' + err.message));
+        queueSettings(getSettingsSnapshot()).catch(showSaveFailure);
     }
 
     function saveAccounts() {
@@ -2231,13 +1797,14 @@
     function updateAccountSwitchUI() {
         const session = getSyncSession();
         const button = document.getElementById('accountSwitchBtn');
-        button.innerText = session ? `👤 ${session.memberName}` : '👤 계정 전환';
+        button.innerText = session ? `계정 전환 · ${session.memberName}` : '계정 전환';
         button.title = session
             ? `${session.memberName}(으)로 로그인됨. 눌러서 다른 코드로 전환합니다.`
             : '가계부 코드를 입력합니다.';
     }
 
     function switchAccount() {
+        if (busy || settingsPending) return notify('저장이 끝나면 전환해 주세요.');
         const session = getSyncSession();
         const current = session ? `현재 ${session.memberName}(으)로 로그인되어 있습니다.\n\n` : '';
         const confirmed = confirm(
@@ -2249,88 +1816,6 @@
 
         accountSwitchKeys.forEach(key => localStorage.removeItem(key));
         location.reload();
-    }
-
-    function setupPartnerTabUI() {
-        const session = getSyncSession();
-        if (!session || !session.partnerId) return;
-        document.getElementById('tabPartner').innerText = `${session.partnerName} 가계부`;
-        document.getElementById('bookTabBar').style.display = 'block';
-    }
-
-    async function switchBookTab(tab) {
-        if (tab === currentBookTab) return;
-        try {
-            const book = tab === 'partner' ? await fetchPartnerBook() : await fetchOwnBook();
-            transactions = book.transactions;
-            if (book.settings) {
-                accounts = book.settings.accounts;
-                categories = book.settings.categories;
-                categoryRoles = book.settings.categoryRoles || {};
-                monthlyBudgets = book.settings.monthlyBudgets;
-                fixedExpenses = book.settings.fixedExpenses;
-                monthlyGoals = book.settings.monthlyGoals;
-                monthlyAssetsData = book.settings.monthlyAssetsData;
-                annualSavingsGoals = book.settings.annualSavingsGoals || {};
-                appTitle = book.settings.title;
-            }
-            currentBookTab = tab;
-            if (tab === 'mine') ownBookLoaded = true;
-            document.getElementById('tabMine').classList.toggle('active', tab === 'mine');
-            document.getElementById('tabPartner').classList.toggle('active', tab === 'partner');
-            document.body.classList.toggle('read-only-mode', tab === 'partner');
-            updateTitleUI();
-            renderCategoryOptions();
-            renderAll();
-        } catch (err) {
-            alert('가계부를 불러오지 못했습니다.\n' + err.message);
-        }
-    }
-
-    // 데이터 삭제
-    function deleteItem(id) {
-        const target = transactions.find(t => t.id === id);
-        if (target) {
-            transactions = transactions.filter(t => t.id !== id);
-            saveData();
-            pushDeleteTransaction(id).catch(err => alert('서버 삭제에 실패했습니다. 다시 시도해주세요.\n' + err.message));
-            renderAll();
-        }
-    }
-
-    // 삭제 버튼 클릭 시에만 사용: 실제 삭제 전에 그 줄을 먼저 페이드아웃시켜
-    // 뚝 끊기지 않고 사라지게 한다. (수정 시 내부적으로 호출되는 deleteItem은 그대로 즉시 처리)
-    function deleteItemWithAnimation(id, btnEl) {
-        const row = btnEl && btnEl.closest('tr');
-        if (!row) { deleteItem(id); return; }
-        row.style.transition = 'opacity 320ms ease-out, transform 320ms ease-out';
-        row.style.opacity = '0';
-        row.style.transform = 'translateY(-4px)';
-        row.addEventListener('transitionend', () => deleteItem(id), { once: true });
-    }
-
-    // 3. 화면 렌더링 통합 함수
-    function renderAll() {
-        // 현재 월에 해당하는 데이터만 필터링
-        const key = getMonthKey(currentDate);
-        const currentMonthTransactions = transactions.filter(t => t.date.startsWith(key));
-
-        // 헤더 업데이트
-        document.getElementById('currentMonthDisplay').innerText = `${currentDate.getFullYear()}년 ${currentDate.getMonth() + 1}월`;
-
-        // 리스트 데이터 필터링 (날짜 선택 시)
-        let listData = currentMonthTransactions;
-        if (selectedDate) {
-            listData = currentMonthTransactions.filter(t => t.date === selectedDate);
-        }
-
-        renderList(listData);
-        renderCalendar(currentMonthTransactions.filter(isCashFlow));
-        renderCharts(currentMonthTransactions);
-        updateSummary(currentMonthTransactions);
-        updateMonthlySummary();
-        updateGoalUI();
-        renderMonthlyReportTeaser();
     }
 
     function transactionRole(tx, roles = categoryRoles) {
@@ -2410,20 +1895,6 @@
         return details;
     }
 
-    function renderMonthlyReportTeaser() {
-        const teaserEl = document.getElementById('monthlyReportTeaser');
-        const lastMonthDate = new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1);
-        const key = getMonthKey(lastMonthDate);
-        const monthTx = transactions.filter(t => t.date.startsWith(key));
-        if (!monthTx.length) {
-            teaserEl.textContent = '월간 리포트 보기';
-            return;
-        }
-        const { totalIncome, totalConsumption, rate } = summarizeSavings(monthTx);
-        const rateText = rate === null ? '' : ` · 저축률 <b>${rate.toFixed(1)}%</b>`;
-        teaserEl.innerHTML = `📝 ${lastMonthDate.getMonth() + 1}월 리포트 · 소득 <b>${formatManwon(totalIncome)}</b> · 소비 <b>${formatManwon(totalConsumption)}</b>${rateText}`;
-    }
-
     // 특정 달의 upToDay일까지 누적 지출. categoryName을 주면 그 카테고리만 좁혀서 계산한다.
     // (이번 달 요약 줄, 카테고리 상세의 전월 대비 비교에서 공통으로 쓴다)
     function expenseUpToDay(monthKey, upToDay, categoryName) {
@@ -2473,54 +1944,6 @@
         }
     }
 
-    // 방금 저장된 거래의 id. renderList가 다시 그린 직후 해당 줄만
-    // 옅은 초록빛으로 표시했다가 가라앉혀서, 순간이동하듯 나타나지 않게 한다.
-    let highlightTransactionId = null;
-
-    // 리스트 렌더링 (필터된 데이터 사용)
-    function renderList(data) {
-        const list = document.getElementById('transactionList');
-        list.innerHTML = '';
-        const sorted = [...data].sort((a, b) => new Date(b.date) - new Date(a.date));
-
-        sorted.forEach(t => {
-            let badge = '';
-            if (t.excludeFromBudget) badge = '<span class="badge bg-secondary ms-1">배분제외</span>';
-
-            const row = `
-                <tr data-id="${t.id}">
-                    <td>${t.date}</td>
-                    <td><span class="badge ${t.type === 'income' ? 'bg-success' : 'bg-danger'}">${t.category}</span></td>
-                    <td>${t.desc} ${badge}</td>
-                    <td class="text-end ${t.type === 'income' ? 'text-success' : 'text-danger'}">
-                        ${t.type === 'income' ? '+' : '-'}${t.amount.toLocaleString()}원
-                    </td>
-                    <td>
-                        <button class="btn btn-sm btn-outline-primary border-0 me-1 owner-only" onclick="editTransaction(${t.id})" title="수정하기"><i class="bi bi-pencil"></i></button>
-                        <button class="btn btn-sm btn-outline-danger border-0 owner-only" onclick="deleteItemWithAnimation(${t.id}, this)" title="삭제하기"><i class="bi bi-trash"></i></button>
-                    </td>
-                </tr>
-            `;
-            list.innerHTML += row;
-        });
-
-        if (highlightTransactionId !== null) {
-            const rowEl = list.querySelector(`tr[data-id="${highlightTransactionId}"]`);
-            highlightTransactionId = null;
-            if (rowEl) {
-                rowEl.style.opacity = '0';
-                rowEl.style.transform = 'translateY(-4px)';
-                rowEl.style.backgroundColor = 'rgba(27,67,50,0.14)';
-                requestAnimationFrame(() => requestAnimationFrame(() => {
-                    rowEl.style.transition = 'opacity 250ms ease-out, transform 250ms ease-out, background-color 600ms ease-out';
-                    rowEl.style.opacity = '1';
-                    rowEl.style.transform = 'none';
-                    rowEl.style.backgroundColor = 'transparent';
-                }));
-            }
-        }
-    }
-
     // 연간 저축 목표 진행률. '저축'은 연초 자산 기록 대비 지금 총자산이 얼마나
     // 늘었는지로 계산한다 (투자 손익도 포함해서 실제 순자산 증가를 보여준다).
     function updateAnnualSavingsGoalUI(currentTotalAsset) {
@@ -2530,7 +1953,7 @@
         const container = document.getElementById('annualGoalProgress');
         if (!labelEl || !container) return;
 
-        labelEl.innerText = `🎯 ${year}년 저축 목표`;
+        labelEl.innerText = `${year}년 저축 목표`;
 
         if (goal <= 0) {
             container.innerHTML = `<div class="a-sub" style="margin:0;">목표를 정하면 연초 대비 자산이 얼마나 늘었는지 보여줘요.</div>`;
@@ -2618,11 +2041,6 @@
 
         document.getElementById('monthIncome').innerText = monthIncome.toLocaleString() + "원";
         document.getElementById('monthExpense').innerText = monthExpense.toLocaleString() + "원";
-        // 저장 버튼 근처의 미니 표시도 항상 같은 값으로 맞춘다 (달 이동 등 저장이
-        // 아닌 다른 렌더링에서도 최신 상태를 보여줘야 하므로).
-        const expensePreviewEl = document.getElementById('saveBtnExpensePreview');
-        if (expensePreviewEl) expensePreviewEl.innerText = monthExpense.toLocaleString() + "원";
-
         // 예산 업데이트 (배분 잔액 = 총 수입, 생활비 = 총지출 - 배분제외)
         const excludedExpenses = currentData
             .filter(t => t.type === 'expense' && t.excludeFromBudget && isCashFlow(t))
@@ -2634,11 +2052,11 @@
         const progressBar = document.getElementById('budgetProgressBar');
 
         if (monthIncome > 0) {
-            const percent = Math.min(100, Math.round((realExpense / realBudget) * 100));
+            const percent = Math.round((realExpense / realBudget) * 100);
             const remaining = realBudget - realExpense;
             const excludedText = excludedExpenses > 0 ? ` | 배분제외 ${excludedExpenses.toLocaleString()}원 별도` : '';
             budgetText.innerText = `이달 수입 ${realBudget.toLocaleString()}원 중 생활비 ${realExpense.toLocaleString()}원 지출 · 잔여 ${remaining.toLocaleString()}원 (${percent}%)${excludedText}`;
-            progressBar.style.width = `${percent}%`;
+            progressBar.style.width = `${Math.min(100, percent)}%`;
             progressBar.className = `progress-bar ${percent > 90 ? 'bg-danger' : (percent > 60 ? 'bg-warning' : 'bg-info')}`;
         } else {
             budgetText.innerText = '수입 내역을 입력하면 자동으로 배분 잔액이 계산돼요';
@@ -2658,7 +2076,7 @@
         const filteredData = data.filter(isCashFlow);
 
         // 파이 차트용 지출 카테고리 집계
-        const categoryExpenses = {};
+        const categoryExpenses = Object.create(null);
         filteredData
             .filter(t => t.type === 'expense')
             .forEach(t => {
@@ -2855,7 +2273,7 @@
             items.forEach(t => {
                 html += `<tr>
                     <td class="text-muted" style="white-space:nowrap;">${t.date}</td>
-                    <td>${t.desc || '-'}</td>
+                    <td>${escapeText(t.desc || '-')}</td>
                     <td class="text-danger text-end" style="white-space:nowrap;">-${t.amount.toLocaleString()}원</td>
                 </tr>`;
             });
@@ -2870,13 +2288,11 @@
         categoryDetailModal.show();
     }
 
-    // 월간 리포트 기능. 지난달을 몰아서 입력하는 습관과 맞게 "매달 1일 자동 팝업"이
-    // 아니라 버튼을 눌렀을 때만 보여준다. 기본으로는 가장 최근에 끝난 달(지난달)을 연다.
     const monthlyReportModal = new bootstrap.Modal(document.getElementById('monthlyReportModal'));
-    let monthlyReportDate = new Date();
+    let monthlyReportDate;
 
-    function openMonthlyReport() {
-        monthlyReportDate = new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1);
+    function openMonthlyReport(month = getMonthKey(currentDate)) {
+        monthlyReportDate = new Date(month + '-01T12:00:00');
         renderMonthlyReport();
         monthlyReportModal.show();
     }
@@ -2973,7 +2389,7 @@
 
             if (biggestDiffCat && Math.round(Math.abs(biggestDiff)) >= 10000) {
                 const diffText = biggestDiff > 0 ? '많아요' : '적어요';
-                lines.push({ label: '카테고리', text: `${biggestDiffCat}${josa은는(biggestDiffCat)} ${formatManwon(thisMonthByCategory[biggestDiffCat])}으로 최근 3개월 평균보다 <b>${formatManwon(Math.abs(biggestDiff))}</b> ${diffText}.` });
+                lines.push({ label: '카테고리', text: `${escapeText(biggestDiffCat)}${josa은는(biggestDiffCat)} ${formatManwon(thisMonthByCategory[biggestDiffCat])}으로 최근 3개월 평균보다 <b>${formatManwon(Math.abs(biggestDiff))}</b> ${diffText}.` });
             }
         }
 
@@ -2984,9 +2400,9 @@
         const topCatThis = topConsumption(thisMonthByCategory);
         if (topCatThis) {
             const topCatPrev = topConsumption(previous.consumption);
-            let topLine = `이번 달은 <b>${topCatThis}</b>${josa이가(topCatThis)} 가장 많이 나갔어요 (${formatManwon(thisMonthByCategory[topCatThis])}).`;
+            let topLine = `이번 달은 <b>${escapeText(topCatThis)}</b>${josa이가(topCatThis)} 가장 많이 나갔어요 (${formatManwon(thisMonthByCategory[topCatThis])}).`;
             if (topCatPrev && topCatPrev !== topCatThis) {
-                topLine += ` 지난달엔 ${topCatPrev}${josa이가(topCatPrev)} 1위였어요.`;
+                topLine += ` 지난달엔 ${escapeText(topCatPrev)}${josa이가(topCatPrev)} 1위였어요.`;
             }
             lines.push({ label: '1위 지출', text: topLine });
         }
@@ -3055,15 +2471,7 @@
             // 기록된 데이터가 있으면 가져오고 없으면 null (건너뛰기 처리)
             monthlyAssets.push(monthlyAssetsData[key] !== undefined ? monthlyAssetsData[key] : null);
 
-            const startOfMonth = new Date(year, m, 1);
-            const targetDate = new Date(year, m + 1, 0); // m월의 마지막 날
-            
-            // 해당 월의 단순 수입/지출 (막대 그래프용)
-            const monthTransactions = transactions.filter(t => {
-                const d = new Date(t.date);
-                return d >= startOfMonth && d <= targetDate;
-            });
-            
+            const monthTransactions = transactions.filter(t => t.date.startsWith(key));
             let mInc = 0;
             let mExp = 0;
             monthTransactions.forEach(t => {
@@ -3193,8 +2601,8 @@
             const row = [
                 t.date,
                 t.type === 'income' ? '수입' : '지출',
-                t.category,
-                `"${t.desc.replace(/"/g, '""')}"`, 
+                csvCell(t.category),
+                csvCell(t.desc),
                 t.amount
             ];
             csvRows.push(row.join(','));
@@ -3217,7 +2625,9 @@
             try {
                 const data = JSON.parse(e.target.result);
                 if (confirm("현재 데이터를 덮어쓰고 백업 파일을 불러오시겠습니까? (기존 데이터는 사라집니다)")) {
-                    localStorage.setItem('couple_account_book', JSON.stringify(data.transactions || []));
+                    if (!Array.isArray(data.transactions)) throw new Error('올바른 백업 파일이 아니에요.');
+                    await pushImportBackup(data);
+                    localStorage.setItem('couple_account_book', JSON.stringify(data.transactions));
                     localStorage.setItem('budget_title', data.appTitle || '커플 가계부');
                     localStorage.setItem('couple_monthly_goals', JSON.stringify(data.monthlyGoals || {}));
                     localStorage.setItem('couple_monthly_assets', JSON.stringify(data.monthlyAssetsData || {}));
@@ -3227,170 +2637,17 @@
                     localStorage.setItem('couple_category_roles', JSON.stringify(data.categoryRoles || {}));
                     localStorage.setItem('couple_monthly_budgets', JSON.stringify(data.monthlyBudgets || {}));
                     localStorage.setItem('couple_fixed_expenses', JSON.stringify(data.fixedExpenses || []));
-                    try {
-                        await pushImportBackup(data);
-                        alert("복구가 완료되었습니다. 페이지를 새로고침합니다.");
-                        location.reload();
-                    } catch (err) {
-                        alert('서버로 백업 데이터를 보내지 못했습니다. 인터넷 연결을 확인하고 다시 시도해주세요.\n' + err.message);
-                    }
+                    location.reload();
                 }
             } catch (error) {
-                alert("잘못된 백업 파일입니다.");
+                alert('백업을 복구할 수 없어요. ' + error.message);
             }
         };
         reader.readAsText(file);
         input.value = ''; // 초기화
     }
 
-    // 5. 간단 달력 렌더링 (현재 월 기준)
-    function renderCalendar(data) {
-        const grid = document.getElementById('calendarGrid');
-        grid.innerHTML = '';
-        
-        const year = currentDate.getFullYear();
-        const month = currentDate.getMonth(); // 0~11
-
-        const firstDay = new Date(year, month, 1).getDay();
-        const lastDate = new Date(year, month + 1, 0).getDate();
-
-        // 요일 헤더 추가
-        const days = ['일', '월', '화', '수', '목', '금', '토'];
-        days.forEach((day, index) => {
-            let colorClass = 'text-secondary';
-            if (index === 0) colorClass = 'text-danger';
-            if (index === 6) colorClass = 'text-primary';
-            grid.innerHTML += `<div class="text-center fw-bold ${colorClass} mb-1">${day}</div>`;
-        });
-
-        // 빈 칸 채우기
-        for(let i=0; i<firstDay; i++) {
-            grid.innerHTML += `<div class="calendar-day bg-light"></div>`;
-        }
-
-        // 달력 배경 강도에 쓸 값들을 먼저 한 번 계산해둔다 (그 달 최고 지출일 대비 상대값이라
-        // 가구마다 금액대가 달라도 기준이 저절로 맞춰진다)
-        const now = new Date();
-        const todayStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
-        const dayExpenses = [];
-        for (let d = 1; d <= lastDate; d++) {
-            const dateStr = `${year}-${String(month+1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-            dayExpenses.push(data.filter(t => t.date === dateStr && t.type === 'expense').reduce((s, t) => s + t.amount, 0));
-        }
-        const maxDayExpense = Math.max(0, ...dayExpenses);
-
-        // 날짜 채우기
-        let noSpendCount = 0;
-        for(let d=1; d<=lastDate; d++) {
-            const dateStr = `${year}-${String(month+1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-            const dayTransactions = data.filter(t => t.date === dateStr);
-            const dayExpense = dayExpenses[d - 1];
-            const dayIncome  = dayTransactions.filter(t => t.type === 'income').reduce((acc, cur) => acc + cur.amount, 0);
-
-            const fmt = v => v >= 10000 ? `${(v/10000).toFixed(1)}만` : v.toLocaleString();
-            const incomeHtml  = dayIncome  > 0 ? `<div style="position:absolute; top:28px; left:8px; font-size:0.75rem; font-weight:600;" class="income-text">+${fmt(dayIncome)}</div>` : '';
-            const expenseHtml = dayExpense > 0 ? `<div class="amount expense-text">-${fmt(dayExpense)}</div>` : '';
-
-            // 요일 색상 (일: 빨강, 토: 파랑)
-            const dayOfWeek = new Date(year, month, d).getDay();
-            let dateColor = 'text-secondary';
-            if (dayOfWeek === 0) dateColor = 'text-danger';
-            if (dayOfWeek === 6) dateColor = 'text-primary';
-
-            const isSelected = selectedDate === dateStr ? 'selected' : '';
-
-            // 소비 패턴 표시: 지출이 그 달 최고치에 가까운 날일수록 배경이 짙어지고,
-            // 오늘 이전인데 지출이 아예 없던 날은 작은 점으로 표시한다.
-            let intensityClass = '';
-            if (dayExpense > 0 && maxDayExpense > 0) {
-                const ratio = dayExpense / maxDayExpense;
-                if (ratio >= 0.6) intensityClass = 'day-heavy';
-                else if (ratio >= 0.25) intensityClass = 'day-medium';
-            }
-            const spent = dayTransactions.some(t => t.type === 'expense' && transactionRole(t) === 'consumption');
-            if (!spent && dateStr <= todayStr) {
-                if (dayExpense === 0) intensityClass = 'day-quiet';
-                noSpendCount++;
-            }
-
-            grid.innerHTML += `
-                <div class="calendar-day bg-white ${isSelected} ${intensityClass}" onclick="selectDate('${dateStr}')">
-                    <span class="date ${dateColor}">${d}</span>
-                    ${incomeHtml}
-                    ${expenseHtml}
-                </div>
-            `;
-        }
-
-        // 남은 칸 채우기 (달력 모양 유지)
-        const totalCells = firstDay + lastDate;
-        const remainingCells = (7 - (totalCells % 7)) % 7;
-        for(let i=0; i<remainingCells; i++) {
-            grid.innerHTML += `<div class="calendar-day bg-light"></div>`;
-        }
-
-        // 이번 달 무지출일 총 개수를 도장 안에 새겨서 헤더에 표시. 하나도 없으면 숨긴다.
-        const noSpendBadge = document.getElementById('noSpendBadge');
-        if (noSpendBadge) {
-            if (noSpendCount > 0) {
-                noSpendBadge.textContent = `${noSpendCount}일 참\n잘했어요`;
-                noSpendBadge.style.display = 'inline-flex';
-            } else {
-                noSpendBadge.style.display = 'none';
-            }
-        }
-    }
-
-    // 날짜 선택 함수
-    function selectDate(date) {
-        if (selectedDate === date) {
-            selectedDate = null; // 이미 선택된 날짜를 다시 누르면 선택 해제 (전체 보기)
-        } else {
-            selectedDate = date; // 날짜 선택
-            document.getElementById('date').value = date; // 입력 폼 날짜 변경
-        }
-        renderAll();
-    }
-
-    // 내역 수정 기능
-    function editTransaction(id) {
-        const t = transactions.find(x => x.id === id);
-        if (!t) return;
-        
-        // 폼에 데이터 채우기
-        document.getElementById('date').value = t.date;
-        document.getElementById('type').value = t.type;
-        document.getElementById('category').value = t.category;
-        document.getElementById('amount').value = t.amount;
-        document.getElementById('desc').value = t.desc;
-
-        // 배분제외 체크박스 복구
-        document.getElementById('excludeFromBudget').checked = !!t.excludeFromBudget;
-        updateExcludeArea();
-
-        // 수정 모드 활성화
-        editingId = id;
-        const saveBtn = document.getElementById('saveBtn');
-        saveBtn.innerText = "수정 완료";
-        saveBtn.className = "btn btn-warning w-100";
-        document.getElementById('cancelEditBtn').style.display = 'block';
-        
-        // 맨 위로 스크롤
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function cancelEdit() {
-        editingId = null;
-        document.getElementById('accountForm').reset();
-        document.getElementById('date').valueAsDate = new Date();
-        
-        const saveBtn = document.getElementById('saveBtn');
-        saveBtn.innerText = "저장하기";
-        saveBtn.className = "btn btn-primary w-100";
-        document.getElementById('cancelEditBtn').style.display = 'none';
-        document.getElementById('excludeFromBudget').checked = false;
-        updateExcludeArea();
-    }
 </script>
+<script src="ledger.js?v=1"></script>
 </body>
 </html>
