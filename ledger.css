@@ -180,13 +180,47 @@ h2 small { font-size: 13px; color: var(--ink-sub); font-weight: 500; margin-left
     }
     #transactionList:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 }
-#accountEditor { display: grid; gap: 12px; }
-#accountEditor label { font-size: 13px; font-weight: 600; }
-#accountEditor input, #accountEditor select { margin-top: 5px; }
-#accountEditor .account-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-#accountEditor .input-group button { margin-top: 5px; }
-#accountEditor .editor-buttons { display: flex; gap: 10px; }
-#accountEditor .editor-buttons button { flex: 1; }
+#accountEditor {
+    display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px;
+    padding: 20px; background: #f6f9f7; border: 1px solid #dce8e1; border-radius: 16px;
+}
+#accountEditor .account-heading, #accountEditor h3, #accountTypeField, #accountEditor .investment-heading,
+#accountEditor .ticker-search > div, #accountEditor .editor-buttons { display: flex; align-items: center; gap: 9px; }
+#accountEditor .account-heading { justify-content: space-between; flex-wrap: wrap; }
+#accountEditor h3 { font-size: 17px; color: var(--stripe); }
+#accountEditor h3 i { padding: 8px; border-radius: 10px; background: #deefe5; }
+#accountEditor label { min-width: 0; font-size: 14px; font-weight: 600; }
+#accountEditor #accountTypeField { color: var(--ink-sub); font-size: 13px; white-space: nowrap; }
+#accountEditor select { width: auto; font-size: 14px; padding-block: 8px; }
+#accountEditor .account-pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
+#accountEditor input { font-size: 16px; font-weight: 500; padding: 10px 12px; height: 46px; }
+#accountEditor .account-pair input, #accountEditor .ticker-search > div { margin-top: 6px; }
+#accountEditor .won-field { display: block; position: relative; }
+#accountEditor .won-field span { position: absolute; right: 13px; top: 50%; transform: translateY(-50%); color: var(--ink-sub); font-weight: 500; }
+#accountEditor .won-field input { padding-right: 36px; }
+#accountEditor input[type=number] { text-align: right; font-variant-numeric: tabular-nums; appearance: textfield; }
+#accountEditor input::-webkit-inner-spin-button { appearance: none; }
+#tickerFields { display: grid; gap: 14px; border-top: 1px solid var(--line-strong); padding-top: 16px; }
+#accountEditor .investment-heading { color: var(--stripe); font-size: 15px; font-weight: 700; }
+#accountEditor .investment-heading small { font-size: 12px; color: #51695d; background: #e5eee8; padding: 2px 7px; border-radius: 6px; font-weight: 500; }
+#accountEditor .ticker-search button { white-space: nowrap; color: var(--stripe); background: var(--mint); border: 1px solid #c6e1d3; height: 46px; }
+#accountEditor .ticker-search button:hover { background: #d6ebdf; }
+#accountEditor .editor-buttons { justify-content: flex-end; }
+#accountEditor .editor-buttons button { min-width: 126px; }
+@media (max-width: 575px) {
+    #accountEditor { padding: 14px; gap: 14px; }
+    #accountEditor > .account-pair { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    #accountEditor .account-heading { gap: 12px; }
+    #accountEditor .account-pair { column-gap: 10px; }
+    #accountEditor .btn { padding-inline: 12px; }
+    #accountEditor .editor-buttons button { min-width: 0; flex: 1; font-size: 14px; }
+    #accountEditor #accountTypeField { gap: 5px; }
+    #accountEditor select { font-size: 16px; padding-left: 8px; }
+}
+@media (max-width: 370px) {
+    #tickerFields .account-pair { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    #accountEditor #accountTypeField { width: 100%; justify-content: space-between; }
+}
 .link-action { font-size: 13px; color: var(--income); font-weight: 600; }
 #editorFields { margin-top: 20px; }
 .day-picker, .search { border: 1px solid var(--line-strong); border-radius: 11px; }

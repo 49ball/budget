@@ -360,7 +360,7 @@
             .account-actions   { justify-content: flex-start; min-width: 0; width: 100%; }
         }
     </style>
-    <link rel="stylesheet" href="ledger.css?v=9">
+    <link rel="stylesheet" href="ledger.css?v=10">
 </head>
 <body>
 <section class="welcome" id="welcome">
@@ -644,23 +644,35 @@
             </div>
             <div class="modal-body">
                 <form id="accountEditor" class="owner-only mb-4">
-                    <label id="accountTypeField">계좌 유형
-                        <select class="form-select" id="newAccountDetailType">
-                            <option value="asset">투자 자산</option>
-                            <option value="deposit">예수금</option>
-                        </select>
-                    </label>
-                    <label>계좌 이름<input class="form-control" id="newAccountName" placeholder="계좌명 또는 종목명" required></label>
-                    <label>잔액 또는 평가액 (원)<input type="number" class="form-control" id="newAccountBalance" placeholder="0" required></label>
+                    <div class="account-heading">
+                        <h3><i class="bi bi-wallet2" aria-hidden="true"></i><span id="accountFormTitle"></span></h3>
+                        <label id="accountTypeField">계좌 유형
+                            <select class="form-select" id="newAccountDetailType">
+                                <option value="asset">투자 자산</option>
+                                <option value="deposit">예수금</option>
+                            </select>
+                        </label>
+                    </div>
+                    <div class="account-pair">
+                        <label>계좌 이름<input class="form-control" id="newAccountName" required></label>
+                        <label><span id="balanceLabel">현재 잔액</span>
+                            <span class="won-field"><input type="number" inputmode="numeric" class="form-control" id="newAccountBalance" placeholder="0" required><span>원</span></span>
+                        </label>
+                    </div>
                     <div id="tickerFields">
-                        <label for="newAccountTicker">종목명 또는 티커</label>
-                        <div class="input-group mb-2">
-                            <input id="newAccountTicker" class="form-control" placeholder="삼성전자, AAPL">
-                            <button class="btn btn-secondary" type="button" onclick="searchTickerForNewAccount()">찾기</button>
+                        <div class="investment-heading">투자 정보 <small>선택</small></div>
+                        <div class="ticker-search">
+                            <label for="newAccountTicker">종목명 또는 티커</label>
+                            <div>
+                                <input id="newAccountTicker" class="form-control" placeholder="예) 삼성전자, AAPL">
+                                <button class="btn" type="button" onclick="searchTickerForNewAccount()"><i class="bi bi-search" aria-hidden="true"></i> 찾기</button>
+                            </div>
                         </div>
                         <div class="account-pair">
-                            <label>평균 매입가 (원)<input type="number" min="0" step="any" class="form-control" id="newAccountAvgPrice"></label>
-                            <label>보유 수량<input type="number" min="0" step="any" class="form-control" id="newAccountQuantity"></label>
+                            <label>평균 매입가
+                                <span class="won-field"><input type="number" inputmode="decimal" min="0" step="any" class="form-control" id="newAccountAvgPrice" placeholder="0"><span>원</span></span>
+                            </label>
+                            <label>보유 수량<input type="number" inputmode="decimal" min="0" step="any" class="form-control" id="newAccountQuantity" placeholder="0"></label>
                         </div>
                     </div>
                     <div class="editor-buttons">
@@ -935,7 +947,11 @@
     }
 
     function updateTickerFields() {
-        byId('tickerFields').hidden = currentAccountType !== 'stock' || byId('newAccountDetailType').value !== 'asset';
+        const savings = currentAccountType === 'savings';
+        const asset = !savings && byId('newAccountDetailType').value === 'asset';
+        byId('tickerFields').hidden = !asset;
+        byId('balanceLabel').textContent = asset ? '현재 평가액' : '현재 잔액';
+        byId('newAccountName').placeholder = savings ? '예) 여행 적금' : asset ? '예) 삼성전자' : '예) 증권 계좌 예수금';
     }
 
     function fillAccountEditor(account = null) {
@@ -946,6 +962,7 @@
         byId('newAccountTicker').value = account?.ticker || '';
         byId('newAccountAvgPrice').value = account?.avgPrice ?? '';
         byId('newAccountQuantity').value = account?.quantity ?? '';
+        byId('accountFormTitle').textContent = account ? '계좌 수정' : '새 계좌';
         byId('cancelAccount').hidden = !account;
         byId('saveAccount').textContent = account ? '변경 사항 저장' : '계좌 추가';
         updateTickerFields();
