@@ -108,7 +108,10 @@ h2 small { font-size: 13px; color: var(--ink-sub); font-weight: 500; margin-left
 .overview, .panel { background: white; border-radius: 19px; box-shadow: var(--shadow); border: 1px solid var(--line); }
 .overview { display: grid; grid-template-columns: 1.62fr repeat(3,1fr); align-items: center; margin-block: 21px 24px; }
 .savings-face { border-radius: 19px; padding: 26px 28px; text-align: left; display: flex; align-items: center; justify-content: space-between; margin: -1px; gap: 10px; min-height: 148px; }
-#overspent { grid-column: 1 / -1; margin: 12px; padding: 11px 14px; border-radius: 11px; background: #fff1eb; color: #963d2c; font-size: 14px; font-weight: 600; text-align: center; }
+#monthNotes { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; padding: 12px; }
+#monthNotes > div { flex: 1 1 320px; padding: 11px 14px; border-radius: 11px; background: #f4f6f3; color: var(--ink-sub); font-size: 14px; font-weight: 600; text-align: center; }
+#monthNotes #overspent, #monthNotes .loss { background: #fff1eb; color: #963d2c; }
+#monthNotes .gain { background: var(--mint); color: var(--income); }
 .overview small { font-size: 14px; font-weight: 500; display: flex; align-items: center; gap: 6px; }
 .overview strong { display: block; margin-top: 9px; font-size: clamp(19px, 1.8vw, 25px); letter-spacing: -.045em; }
 .savings-face strong { font-size: clamp(23px,2.1vw,30px); }
