@@ -360,7 +360,7 @@
             .account-actions   { justify-content: flex-start; min-width: 0; width: 100%; }
         }
     </style>
-    <link rel="stylesheet" href="ledger.css?v=6">
+    <link rel="stylesheet" href="ledger.css?v=7">
 </head>
 <body>
 <section class="welcome" id="welcome">
@@ -385,10 +385,8 @@
         <div class="wrap head-tools">
             <div class="brand"><span class="brand-mark"><i class="bi bi-journal-bookmark-fill"></i></span><strong id="appTitle">커플 가계부</strong></div>
             <nav id="sections" aria-label="가계부 메뉴">
-                <button data-page="ledger" class="active"><i class="bi bi-receipt"></i>내역</button>
-                <button data-page="calendar"><i class="bi bi-calendar3"></i>달력</button>
+                <button data-page="ledger" class="active" aria-pressed="true"><i class="bi bi-journal-text"></i>월간 가계부</button>
                 <button id="mobileEntry" class="owner-only" aria-label="내역 입력"><i class="bi bi-plus-lg"></i></button>
-                <button data-page="analysis"><i class="bi bi-pie-chart"></i>분석</button>
                 <button data-page="assets"><i class="bi bi-wallet2"></i>자산</button>
             </nav>
             <div class="book-tools">
@@ -441,15 +439,16 @@
                 <div id="assetComparison" hidden></div>
             </div>
         </section>
-        <div id="ledgerPage" class="book-layout">
+        <div id="ledgerPage">
+        <div class="book-layout">
             <div class="book-main">
-                <section id="calendarPanel" class="panel" hidden>
-                    <div class="panel-head"><h2>월간 달력</h2><span id="noSpendBadge"></span></div>
-                    <div id="calendarGrid" class="calendar-grid"></div>
-                </section>
-                <section class="panel entries" id="entries">
+                <section class="panel entries" id="entries" tabindex="-1">
                     <div class="panel-head">
                         <h2>거래 내역 <small id="entryCount"></small></h2>
+                        <div class="book-jumps">
+                            <button class="link-action" data-jump="calendarPanel"><i class="bi bi-calendar3"></i> 달력 ↓</button>
+                            <button class="link-action" data-jump="analysisPage"><i class="bi bi-pie-chart"></i> 분석 ↓</button>
+                        </div>
                         <label class="search"><i class="bi bi-search"></i><input id="searchEntries" type="search" autocomplete="off" placeholder="내용, 분류, 금액 검색" aria-label="이번 달 내역 검색"></label>
                     </div>
                     <div class="entry-tools">
@@ -500,10 +499,17 @@
                 </div>
             </aside>
         </div>
-        <section id="analysisPage" hidden>
-            <div class="panel">
-                <div class="panel-head"><h2>월간 결산</h2><button class="small-action" onclick="openMonthlyReport()">리포트 보기 <i class="bi bi-chevron-right"></i></button></div>
-                <div id="historyRows"></div>
+        <section id="calendarPanel" class="panel" tabindex="-1">
+            <div class="panel-head">
+                <h2><span class="section-month"></span> 달력 <small id="noSpendBadge"></small></h2>
+                <button class="link-action" data-jump="entries">거래 내역 ↑</button>
+            </div>
+            <div id="calendarGrid" class="calendar-grid"></div>
+        </section>
+        <section id="analysisPage" tabindex="-1">
+            <div class="panel-head">
+                <h2><span class="section-month"></span> 분석</h2>
+                <button class="small-action" onclick="openMonthlyReport()">리포트 보기 <i class="bi bi-chevron-right"></i></button>
             </div>
             <div class="analysis-grid">
                 <section class="panel"><h2>지출 추이</h2><p id="monthlySummaryLine"></p><div class="chart-area"><canvas id="barChart"></canvas></div></section>
@@ -513,7 +519,12 @@
                 <div class="panel-head"><h2>월별 입출금</h2><small>수입 <span id="monthIncome"></span> · 지출 <span id="monthExpense"></span></small></div>
                 <div class="panel-head mt-4"><span id="coupleGoalDisplay"></span><button class="small-action owner-only" onclick="editGoal()">목표 설정</button></div>
             </div>
+            <div class="panel">
+                <div class="panel-head"><h2>월별 결산</h2><button class="link-action" data-jump="entries">거래 내역 ↑</button></div>
+                <div id="historyRows"></div>
+            </div>
         </section>
+        </div>
         <section id="assetsPage" hidden>
             <div class="asset-grid">
                 <section class="panel allocation">
@@ -1843,6 +1854,12 @@
     let pieChartCategoryData = {}; // 클릭 시 참조용
 
     function renderCharts(data) {
+        if (typeof Chart === 'undefined') {
+            document.querySelectorAll('#analysisPage .chart-area').forEach(area => {
+                area.textContent = '차트를 불러오지 못했어요. 페이지를 새로고침해 주세요.';
+            });
+            return;
+        }
         const filteredData = data.filter(isCashFlow);
 
         // 파이 차트용 지출 카테고리 집계
@@ -1868,6 +1885,7 @@
                 }]
             },
             options: {
+                animation: false,
                 maintainAspectRatio: false,
                 onClick: (event, elements) => {
                     if (elements.length > 0) {
@@ -1936,6 +1954,7 @@
             type: 'line',
             data: { labels, datasets: chartDatasets },
             options: {
+                animation: false,
                 maintainAspectRatio: false,
                 interaction: { mode: 'index', intersect: false },
                 scales: {
@@ -2287,6 +2306,6 @@
     }
 
 </script>
-<script src="ledger.js?v=6"></script>
+<script src="ledger.js?v=7"></script>
 </body>
 </html>

@@ -203,6 +203,16 @@ h2 small { font-size: 13px; color: var(--ink-sub); font-weight: 500; margin-left
 #dayReview button span:last-child { white-space: nowrap; }
 #notice { position: fixed; bottom: 28px; left: 50%; translate: -50% 0; z-index: 1100; padding: 13px 21px; border-radius: 13px; color: white; background: #173a30; width: max-content; max-width: 90%; box-shadow: 0 4px 24px #0002; }
 #notice button { color: #dafba8; margin-left: 14px; font-weight: 700; }
+.book-jumps { display: flex; gap: 16px; margin-left: auto; }
+.entries .panel-head { flex-wrap: wrap; }
+#calendarPanel { margin-top: 22px; }
+#analysisPage { margin-top: 28px; }
+#analysisPage .analysis-grid .panel { margin: 0; }
+#entries, #calendarPanel, #analysisPage { scroll-margin-top: 16px; }
+@media (max-width: 700px) {
+    .book-jumps { gap: 12px; }
+    .book-jumps button { min-height: 32px; }
+}
 .calendar-grid { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); margin-top: 12px; }
 .calendar-grid > * { text-align: center; padding: 9px 0; }
 .calendar-grid button { border-top: 1px solid var(--line); min-height: 76px; display: grid; grid-template-rows: 22px 17px 17px; font-size: 12px; position: relative; }
@@ -212,7 +222,6 @@ h2 small { font-size: 13px; color: var(--ink-sub); font-weight: 500; margin-left
 .calendar-grid .quiet::after { content: ''; background: #8bbca1; width: 5px; height: 5px; position: absolute; right: 14%; top: 15px; border-radius: 50%; }
 #noSpendBadge { color: var(--income); font-size: 13px; }
 .analysis-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px; margin-block: 20px; }
-    .analysis-grid .panel { margin: 0; }
 .chart-area { height: 310px; position: relative; }
 #analysisPage p { color: var(--ink-sub); font-size: 14px; margin-block: 12px; }
 #historyRows { margin-top: 16px; }

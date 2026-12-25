@@ -176,14 +176,11 @@ function selectPage(name) {
         button.classList.toggle('active', button.dataset.page === name);
         button.setAttribute('aria-pressed', button.dataset.page === name);
     });
-    byId('ledgerPage').hidden = name === 'analysis' || name === 'assets';
-    byId('analysisPage').hidden = name !== 'analysis';
+    byId('ledgerPage').hidden = name === 'assets';
     byId('assetsPage').hidden = name !== 'assets';
     byId('monthlyOverview').hidden = name === 'assets';
     byId('savingsSettings').hidden = name === 'assets';
     byId('refreshPrices').hidden = name !== 'assets';
-    byId('calendarPanel').hidden = name !== 'calendar';
-    if (name !== 'calendar') selectedDate = null;
     renderAll();
     window.scrollTo(0, 0);
 }
@@ -191,6 +188,16 @@ function selectPage(name) {
 byId('viewMonth').onchange = event => showMonth(event.target.value);
 byId('todayBtn').onclick = () => showMonth(getMonthKey(new Date()));
 document.querySelectorAll('[data-page]').forEach(button => button.onclick = () => selectPage(button.dataset.page));
+
+function jumpToSection(id) {
+    const section = byId(id);
+    section.focus({ preventScroll: true });
+    section.scrollIntoView({ block: 'start' });
+}
+
+document.querySelectorAll('[data-jump]').forEach(button => {
+    button.onclick = () => jumpToSection(button.dataset.jump);
+});
 
 function renderAll() {
     const key = getMonthKey(currentDate);
@@ -207,13 +214,14 @@ function renderAll() {
     updateSummary(entries);
     if (page === 'assets') renderAssets();
     updateGoalUI();
-    if (page === 'analysis') {
+    if (page === 'ledger') {
+        document.querySelectorAll('.section-month').forEach(label => {
+            label.textContent = byId('currentMonthDisplay').textContent;
+        });
         updateMonthlySummary();
         renderHistory();
         renderCharts(entries);
-    }
-    if (page === 'calendar') renderCalendar(entries);
-    if (page === 'ledger' || page === 'calendar') {
+        renderCalendar(entries);
         renderList();
         renderDayReview();
     }
@@ -271,9 +279,14 @@ function renderCalendar(entries) {
         if (noSpend) cell.classList.add('quiet');
         cell.title = `${date} · 수입 ${won(income)} · 지출 ${won(expense)}`;
         cell.onclick = () => {
-            selectedDate = selectedDate === date ? null : date;
+            const nextDate = selectedDate === date ? null : date;
+            clearSearch();
+            selectedDate = nextDate;
             if (!editingId) dateInput.value = date;
-            renderAll();
+            renderList();
+            renderDayReview();
+            renderCalendar(entries);
+            jumpToSection('entries');
         };
         grid.append(cell);
     }
