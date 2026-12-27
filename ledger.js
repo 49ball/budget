@@ -207,6 +207,7 @@ function renderAll() {
     const summary = summarizeSavings(entries);
     byId('savingsCount').textContent = '· 체크 ' + summary.marked.length + '건';
     byId('netSaved').textContent = won(summary.savings);
+    renderSavingPlan(key, summary.savings);
     byId('netRate').textContent = summary.rate === null ? '—' : summary.rate.toFixed(1) + '%';
     byId('rateDial').style.setProperty('--rate', Math.max(0, Math.min(100, summary.rate || 0)) + '%');
     byId('netIncome').textContent = won(summary.totalIncome);
@@ -225,6 +226,27 @@ function renderAll() {
         renderList();
         renderDayReview();
     }
+}
+
+// 월별 메모(YYYY-MM)와 저축 목표 금액을 구분해 기존 설정과 백업에 함께 보관한다.
+const targetKey = month => 'savings:' + month;
+function renderSavingPlan(month, saved) {
+    const year = month.slice(0, 4);
+    const annual = transactions.reduce((sum, tx) =>
+        tx.isSavings === true && tx.date.startsWith(year + '-') ? sum + Number(tx.amount) : sum, 0);
+    byId('savingYear').textContent = year + '년 누적 저축액';
+    byId('yearSaved').textContent = won(annual);
+    const goal = monthlyGoals[targetKey(month)];
+    byId('targetMonth').textContent = Number(month.slice(-2)) + '월 저축 목표';
+    byId('targetValue').textContent = goal ? won(goal) : '미설정';
+    byId('editTarget').textContent = goal ? '수정' : '설정';
+    byId('targetProgress').hidden = !goal;
+    if (!goal) return;
+    const percent = Math.floor(saved * 1000 / goal) / 10;
+    byId('targetPercent').textContent = percent.toLocaleString('ko-KR') + '% 달성';
+    byId('targetFill').style.width = Math.min(100, percent) + '%';
+    byId('targetRemaining').textContent = saved < goal ? won(goal - saved) + ' 남았어요' :
+        saved === goal ? '목표를 달성했어요!' : won(saved - goal) + ' 초과 달성';
 }
 
 function renderHistory() {
@@ -875,6 +897,60 @@ byId('recordAsset').onsubmit = event => {
     if (!amount && raw !== '0') return notify('기록할 총자산을 원 단위로 입력해 주세요.');
     saveAssetRecord(byId('saveAssetMonth').value, amount);
 };
+
+const targetDialog = byId('targetDialog');
+const targetAmount = byId('targetAmount');
+byId('editTarget').onclick = () => {
+    if (currentBookTab !== 'mine' || busy) return;
+    const month = getMonthKey(currentDate);
+    const goal = monthlyGoals[targetKey(month)];
+    byId('targetTitle').textContent = byId('currentMonthDisplay').textContent + ' 저축 목표';
+    byId('targetHint').textContent = '이 달에 저축으로 체크한 금액은 ' + byId('netSaved').textContent + '이에요.';
+    byId('targetError').textContent = '';
+    byId('removeTarget').hidden = !goal;
+    targetAmount.value = goal ? goal.toLocaleString('ko-KR') : '';
+    targetDialog.showModal();
+    targetAmount.select();
+};
+byId('closeTarget').onclick = () => targetDialog.close();
+targetDialog.oncancel = event => { if (busy) event.preventDefault(); };
+targetAmount.oninput = byId('amount').oninput;
+byId('targetForm').onsubmit = event => {
+    event.preventDefault();
+    const value = parseAmount(targetAmount.value.trim());
+    if (!value) {
+        byId('targetError').textContent = '1원 이상의 금액을 입력해 주세요.';
+        return targetAmount.focus();
+    }
+    saveMonthlyTarget(value);
+};
+byId('removeTarget').onclick = () => {
+    if (confirm('선택한 달의 저축 목표를 삭제할까요?')) saveMonthlyTarget(null);
+};
+async function saveMonthlyTarget(value) {
+    if (busy || currentBookTab !== 'mine') return;
+    const key = targetKey(getMonthKey(currentDate));
+    const next = { ...monthlyGoals };
+    if (value === null) delete next[key];
+    else next[key] = value;
+    busy = true;
+    byId('targetForm').inert = true;
+    try {
+        await queueSettings({ ...getSettingsSnapshot(), monthlyGoals: next });
+        monthlyGoals = next;
+        targetDialog.close();
+        renderAll();
+        notify(value === null ? '저축 목표를 삭제했어요.' : '저축 목표를 저장했어요.');
+        localStorage.setItem('couple_monthly_goals', JSON.stringify(next));
+    } catch (error) {
+        if (targetDialog.open) byId('targetError').textContent = '저장 실패 · ' + error.message;
+        else notify('서버에 저장했어요. 화면을 새로고침해 주세요.');
+    } finally {
+        busy = false;
+        byId('targetForm').inert = false;
+        updateSync();
+    }
+}
 
 const savedCode = localStorage.getItem('couple_member_code');
 if (savedCode) startBook(savedCode);

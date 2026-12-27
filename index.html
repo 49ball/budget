@@ -350,7 +350,7 @@
         .asset-ticker-button .btn { width: 100%; padding-left: 10px; padding-right: 10px; white-space: nowrap; }
 
     </style>
-    <link rel="stylesheet" href="ledger.css?v=11">
+    <link rel="stylesheet" href="ledger.css?v=12">
 </head>
 <body>
 <section class="welcome" id="welcome">
@@ -424,11 +424,41 @@
             <div class="metric"><small><i class="bi bi-arrow-down-left"></i>소득</small><strong id="netIncome"></strong></div>
             <div class="metric"><small><i class="bi bi-arrow-up-right"></i>소비</small><strong id="netSpent"></strong></div>
             <div class="metric"><small><i class="bi bi-wallet2"></i>총지출</small><strong id="totalExpense"></strong></div>
+            <div class="saving-plan">
+                <div class="year-saved">
+                    <small><i class="bi bi-piggy-bank"></i><span id="savingYear"></span></small>
+                    <strong id="yearSaved"></strong>
+                </div>
+                <div class="month-target">
+                    <div class="target-line">
+                        <small id="targetMonth"></small>
+                        <button class="small-action owner-only" id="editTarget"></button>
+                    </div>
+                    <strong id="targetValue"></strong>
+                </div>
+                <div id="targetProgress" hidden>
+                    <div class="target-line"><b id="targetPercent"></b><span id="targetRemaining"></span></div>
+                    <div class="target-track"><div id="targetFill"></div></div>
+                </div>
+            </div>
             <div id="monthNotes" role="status" hidden>
                 <div id="spendingComparison" hidden></div>
                 <div id="assetComparison" hidden></div>
             </div>
         </section>
+        <dialog id="targetDialog" aria-labelledby="targetTitle">
+            <form id="targetForm">
+                <div class="panel-head"><h2 id="targetTitle"></h2><button type="button" id="closeTarget" aria-label="닫기" class="icon-btn"><i class="bi bi-x-lg"></i></button></div>
+                <label for="targetAmount">목표 금액 (원)</label>
+                <input id="targetAmount" class="form-control" inputmode="numeric" autocomplete="off" placeholder="예) 1,000,000" required autofocus>
+                <p id="targetHint"></p>
+                <div id="targetError" role="alert"></div>
+                <div class="target-line">
+                    <button type="button" id="removeTarget" class="link-action">목표 삭제</button>
+                    <button class="btn btn-primary">목표 저장</button>
+                </div>
+            </form>
+        </dialog>
         <div id="ledgerPage">
         <div class="book-layout">
             <div class="book-main">
@@ -2353,6 +2383,6 @@
     }
 
 </script>
-<script src="ledger.js?v=8"></script>
+<script src="ledger.js?v=9"></script>
 </body>
 </html>

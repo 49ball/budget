@@ -486,3 +486,37 @@ h2 small { font-size: 13px; color: var(--ink-sub); font-weight: 500; margin-left
     .register-tools .search { flex-basis: 100%; }
     .register-summary strong { font-size: 17px; }
 }
+
+.saving-plan { grid-column: 1/-1; display: grid; grid-template-columns: 1.62fr 1.24fr 1.76fr; align-items: center; padding-block: 17px; margin-top: 12px; border-top: 1px solid var(--line); }
+.saving-plan > div { padding-inline: clamp(18px,2.3vw,32px); min-width: 0; }
+.saving-plan small { color: var(--ink-sub); min-height: 30px; }
+.saving-plan i, #targetPercent { color: var(--income); }
+.saving-plan strong { font-size: 21px; margin-top: 2px; }
+.month-target { border-left: 1px solid var(--line); }
+.target-line { display: flex; align-items: center; justify-content: space-between; gap: 5px; flex-wrap: wrap; }
+#editTarget { font-size: 12px; color: var(--stripe); padding: 5px 10px; }
+#targetProgress { font-size: 13px; color: var(--ink-sub); }
+.target-track { margin-top: 9px; height: 8px; background: #e7eee9; border-radius: 10px; overflow: hidden; }
+#targetFill { height: 100%; background: var(--income); border-radius: inherit; }
+.saving-plan + #monthNotes { padding-top: 0; }
+#targetDialog { width: min(390px,94vw); border: none; border-radius: 18px; color: var(--ink); padding: 22px; }
+#targetDialog::backdrop { background: #0e221e66; }
+#targetForm label { display: block; margin: 18px 0 7px; font-size: 14px; font-weight: 600; }
+#targetAmount { font-size: 20px; font-weight: 600; text-align: right; }
+#targetHint, #targetError { font-size: 13px; margin: 10px 0; color: var(--ink-sub); }
+#targetError, #removeTarget { color: var(--expense); }
+#targetForm .target-line { margin-top: 22px; }
+#targetForm .btn { margin-left: auto; }
+@media (max-width: 991px) {
+    .saving-plan { grid-template-columns: 1fr 1fr; margin-top: 0; padding-block: 12px; row-gap: 12px; }
+    #targetProgress { grid-column: 1/-1; }
+    .saving-plan > div { padding-inline: 12px; }
+    .saving-plan small { font-size: 12px; }
+    .saving-plan strong { font-size: clamp(15px,4vw,20px); }
+    .saving-plan i { display: none; }
+    #editTarget { padding: 5px 7px; }
+}
+@media (max-width: 365px) {
+    .saving-plan > div { padding-inline: 7px; }
+    #editTarget { padding: 5px; }
+}
