@@ -207,7 +207,7 @@ function renderAll() {
     const summary = summarizeSavings(entries);
     byId('savingsCount').textContent = '· 체크 ' + summary.marked.length + '건';
     byId('netSaved').textContent = won(summary.savings);
-    renderSavingPlan(key, summary.savings);
+    renderSavingPlan(key.slice(0, 4));
     byId('netRate').textContent = summary.rate === null ? '—' : summary.rate.toFixed(1) + '%';
     byId('rateDial').style.setProperty('--rate', Math.max(0, Math.min(100, summary.rate || 0)) + '%');
     byId('netIncome').textContent = won(summary.totalIncome);
@@ -228,25 +228,23 @@ function renderAll() {
     }
 }
 
-// 월별 메모(YYYY-MM)와 저축 목표 금액을 구분해 기존 설정과 백업에 함께 보관한다.
-const targetKey = month => 'savings:' + month;
-function renderSavingPlan(month, saved) {
-    const year = month.slice(0, 4);
+// 월별 메모(YYYY-MM)와 연간 저축 목표 금액을 구분해 기존 설정과 백업에 함께 보관한다.
+const targetKey = year => 'savings:' + year;
+function renderSavingPlan(year) {
     const annual = transactions.reduce((sum, tx) =>
         tx.isSavings === true && tx.date.startsWith(year + '-') ? sum + Number(tx.amount) : sum, 0);
     byId('savingYear').textContent = year + '년 누적 저축액';
     byId('yearSaved').textContent = won(annual);
-    const goal = monthlyGoals[targetKey(month)];
-    byId('targetMonth').textContent = Number(month.slice(-2)) + '월 저축 목표';
+    const goal = monthlyGoals[targetKey(year)];
     byId('targetValue').textContent = goal ? won(goal) : '미설정';
     byId('editTarget').textContent = goal ? '수정' : '설정';
     byId('targetProgress').hidden = !goal;
     if (!goal) return;
-    const percent = Math.floor(saved * 1000 / goal) / 10;
+    const percent = Math.floor(annual * 1000 / goal) / 10;
     byId('targetPercent').textContent = percent.toLocaleString('ko-KR') + '% 달성';
     byId('targetFill').style.width = Math.min(100, percent) + '%';
-    byId('targetRemaining').textContent = saved < goal ? won(goal - saved) + ' 남았어요' :
-        saved === goal ? '목표를 달성했어요!' : won(saved - goal) + ' 초과 달성';
+    byId('targetRemaining').textContent = annual < goal ? won(goal - annual) + ' 남았어요' :
+        annual === goal ? '목표를 달성했어요!' : won(annual - goal) + ' 초과 달성';
 }
 
 function renderHistory() {
@@ -902,10 +900,10 @@ const targetDialog = byId('targetDialog');
 const targetAmount = byId('targetAmount');
 byId('editTarget').onclick = () => {
     if (currentBookTab !== 'mine' || busy) return;
-    const month = getMonthKey(currentDate);
-    const goal = monthlyGoals[targetKey(month)];
-    byId('targetTitle').textContent = byId('currentMonthDisplay').textContent + ' 저축 목표';
-    byId('targetHint').textContent = '이 달에 저축으로 체크한 금액은 ' + byId('netSaved').textContent + '이에요.';
+    const year = currentDate.getFullYear();
+    const goal = monthlyGoals[targetKey(year)];
+    byId('targetTitle').textContent = year + '년 저축 목표';
+    byId('targetHint').textContent = '연간 누적 저축액은 ' + byId('yearSaved').textContent + '이에요.';
     byId('targetError').textContent = '';
     byId('removeTarget').hidden = !goal;
     targetAmount.value = goal ? goal.toLocaleString('ko-KR') : '';
@@ -922,14 +920,14 @@ byId('targetForm').onsubmit = event => {
         byId('targetError').textContent = '1원 이상의 금액을 입력해 주세요.';
         return targetAmount.focus();
     }
-    saveMonthlyTarget(value);
+    saveAnnualTarget(value);
 };
 byId('removeTarget').onclick = () => {
-    if (confirm('선택한 달의 저축 목표를 삭제할까요?')) saveMonthlyTarget(null);
+    if (confirm('선택한 연도의 저축 목표를 삭제할까요?')) saveAnnualTarget(null);
 };
-async function saveMonthlyTarget(value) {
+async function saveAnnualTarget(value) {
     if (busy || currentBookTab !== 'mine') return;
-    const key = targetKey(getMonthKey(currentDate));
+    const key = targetKey(currentDate.getFullYear());
     const next = { ...monthlyGoals };
     if (value === null) delete next[key];
     else next[key] = value;
